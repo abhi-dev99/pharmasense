@@ -76,7 +76,7 @@ Open **AppUrl**, sign in as e.g. `godda@pharmasense.in` with the demo password. 
 `aws/wassap.yaml` + `aws/wassap/router.py`: one small Lambda that owns Meta's single webhook URL and forwards to Munim or Pharmasense, with a
 Google-sign-in-protected flip switch. Package with `./aws/wassap/package.sh`, upload `aws/build/wassap-router.zip` and `aws/wassap.yaml`, create the stack
 (`ArtifactBucket`, `CertificateArn`, `MunimWebhookUrl`, `PharmasenseWebhookUrl`, `GoogleClientId`, `AdminEmails`), then CNAME `wassap` → its `DnsTarget` output.
-Details, the Google setup and the cut-over checklist: [`docs/wassap.md`](../docs/wassap.md).
+Details, the Google setup, the reversible Meta-callback swap and its rollback commands: [`docs/wassap.md`](../docs/wassap.md).
 
 ## Update the code
 

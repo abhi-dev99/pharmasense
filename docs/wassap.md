@@ -57,14 +57,31 @@ inbound routing and outbound sending together. If the parameter is unreadable or
 
 Keep `WhatsAppProvider=mock` for an offline demo: the oversight flow then works with no Meta number at all.
 
-## Cut-over checklist (the router never touches Meta for you)
+## Cut-over and rollback (Meta's callback is one global setting, so it must be reversible)
 
-1. Router deployed, `https://wassap.munim.online/api/mode` answers, mode is `munim`.
-2. In Meta → WhatsApp → Configuration → Webhook set the callback to `https://wassap.munim.online/webhook` and the verify token Munim already uses
-   (the router forwards the handshake to the active backend, so the active backend's own token is the one that must match).
-3. Use "Check both backends" on the control page; flip; send a test message.
+Meta's webhook callback URL is per **app**, not per number. The hosted WhatsApp tooling can set it but cannot read the old value or undo a change, so
+this repo ships its own reversible control: the direct-invoke admin task `meta_webhook` on `pharmasense-api` (IAM only, not reachable over HTTP; the app
+secret, verify token and token stay inside AWS and are never returned).
 
-Re-pointing Meta's webhook is the one step this repo cannot (and should not) do for you.
+```bash
+# read the current callback + fields
+aws lambda invoke --function-name pharmasense-api --cli-binary-format raw-in-base64-out \
+  --payload '{"task":"meta_webhook","op":"get","app_id":"1785123875969436"}' /dev/stdout
+# point Meta at the router
+... --payload '{"task":"meta_webhook","op":"set","app_id":"1785123875969436","callback_url":"https://wassap.munim.online/webhook"}'
+# ROLL BACK to Munim's own webhook (Meta verifies the handshake live before it saves)
+... --payload '{"task":"meta_webhook","op":"set","app_id":"1785123875969436","callback_url":"https://a0dsr3hjkb.execute-api.ap-south-1.amazonaws.com/prod/webhook"}'
+# what kind of token do we hold (type / expiry / scopes, never the token)
+... --payload '{"task":"meta_webhook","op":"token","app_id":"1785123875969436"}'
+```
+
+* The pre-swap configuration is stored in SSM as `/wassap/meta_callback_before` (callback + the 10 subscribed fields); `set` without `fields` keeps the current fields.
+* The restore path was proven **before** the swap (a no-op `set` to the unchanged callback, accepted by Meta), and the swap was run with an automatic rollback if the post-swap checks failed.
+* While the router is in `munim` mode, Munim's webhook receives exactly what Meta sends (same bytes and signature header) via one extra hop. If the router itself ever misbehaves, the rollback above removes it from the path entirely.
+* Token: `META_WHATSAPP_TOKEN` is a **system-user** token (never expires, scopes `whatsapp_business_management` + `whatsapp_business_messaging`); the secrets were copied
+  from Munim's webhook Lambda environment into Pharmasense's own secret (same Meta app and number), inside AWS.
+
+Checklist: router answers `/api/mode` in `munim` mode, the handshake through it echoes the challenge, "Check both backends" on the control page, then flip and send a test message.
 
 ## Operations
 

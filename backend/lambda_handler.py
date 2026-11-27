@@ -2,7 +2,7 @@
 AWS Lambda entry point.
 
 * HTTP (Function URL)  -> the FastAPI app via Mangum.
-* Direct invoke / EventBridge  {"task": "migrate" | "seed" | "reset_demo_password" | "daily_batch" | "selftest"}  -> admin tasks.
+* Direct invoke / EventBridge  {"task": "migrate" | "seed" | "reset_demo_password" | "daily_batch" | "selftest" | "meta_webhook"}  -> admin tasks.
   An HTTP request always carries ``requestContext``, so these tasks are NOT reachable from the internet;
   they need IAM permission to invoke the function.
 """
@@ -36,6 +36,24 @@ def run_task(event: dict) -> dict:
     if task == "daily_batch":
         from backend.services.batch import run_daily_batch
         return run_daily_batch()
+    if task == "meta_webhook":
+        # Reversible control of the Meta app's callback URL; secrets stay inside AWS and are never returned.
+        #   {"task":"meta_webhook","op":"get","app_id":"...","waba_id":"..."}            current callback + fields (+ per-account override)
+        #   {"task":"meta_webhook","op":"set","app_id":"...","callback_url":"https://...","fields":[...]}   (also how to restore a snapshot)
+        #   {"task":"meta_webhook","op":"token","app_id":"..."}                          type/expiry/scopes of META_WHATSAPP_TOKEN
+        from backend.whatsapp import meta_admin
+
+        s, op, app_id = get_settings(), event.get("op", "get"), str(event.get("app_id", ""))
+        try:
+            if op == "get":
+                return meta_admin.read_webhook(s, app_id, event.get("waba_id"))
+            if op == "set":
+                return meta_admin.set_webhook(s, app_id, str(event.get("callback_url", "")), event.get("fields"))
+            if op == "token":
+                return meta_admin.inspect_token(s, app_id)
+            return {"error": f"unknown op {op!r} (get | set | token)"}
+        except meta_admin.MetaAdminError as exc:
+            return {"error": str(exc)}
     if task == "selftest":
         from backend.db import db
         from backend.forecasting.model import load_artifact
