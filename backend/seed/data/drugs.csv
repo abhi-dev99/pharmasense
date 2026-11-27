@@ -1,0 +1,17 @@
+id,icmr_key,name,generic_name,dose_mg,formulation_type,price_inr,icmr_diseases,baseline_per_bed_day
+57c1bab6-39aa-5abb-9c75-1740309b6103,paracetamol_500mg_tablet,Paracetamol 500mg Tablet,paracetamol,500,tablet,1.2,dengue,0.6
+2102f13f-35f8-51f8-8cc1-b022458a407a,ors_sachet_27g,ORS Powder Sachet 27.9g (WHO Formula),oral rehydration salts,,sachet,5.5,dengue|cholera|acute_diarrhoeal_disease,0.1
+22ec8b18-7055-5ed0-82e9-434482f1ba10,ringer_lactate_500ml_iv_bag,Ringer's Lactate Infusion 500ml,ringer lactate,,iv_bag,35.0,dengue|malaria|cholera|acute_diarrhoeal_disease,0.12
+bcfb9d01-8db8-5650-ab03-525168b79d90,iv_normal_saline_500ml_bag,Normal Saline 0.9% Infusion 500ml,sodium chloride,,iv_bag,28.0,dengue|cholera,0.12
+9de2fe17-e36a-5c24-90ec-d1437b25644f,iv_cannula_18g,IV Cannula 18G,iv cannula,,other,12.0,dengue,0.15
+e82776ad-29b2-58de-ba76-4d28fe5642f0,artesunate_injection_60mg,Artesunate Injection 60mg,artesunate,60,vial,185.0,malaria,0.002
+7818272b-7c12-5bb9-8b91-9906e0361e26,artemether_lumefantrine_tablet_80_480mg,Artemether-Lumefantrine 80/480mg Tablet,artemether + lumefantrine,80,tablet,6.5,malaria,0.02
+29f6b09d-22e1-5ad8-8a2a-bfb2e826820f,chloroquine_250mg_tablet,Chloroquine Phosphate 250mg Tablet,chloroquine,250,tablet,1.5,malaria,0.01
+5fa86d81-e2e5-51b3-af13-ef0ab12604ce,primaquine_15mg_tablet,Primaquine 15mg Tablet,primaquine,15,tablet,2.5,malaria,0.01
+56ba5eea-7567-5ef8-b85c-decc3e10f73e,primaquine_45mg_tablet,Primaquine 45mg Tablet,primaquine,45,tablet,6.0,malaria,0.002
+3380a97a-7cd1-559f-ae4a-ad387de3db20,dextrose_50pct_25ml,Dextrose 50% Injection 25ml,dextrose,12500,vial,22.0,malaria,0.01
+36efb0a1-b523-5d3f-9e96-d3556fb34f63,doxycycline_100mg_capsule,Doxycycline 100mg Capsule,doxycycline,100,capsule,3.0,cholera,0.03
+12599018-3fd9-59a6-8d8e-444ac773cea4,azithromycin_500mg_tablet,Azithromycin 500mg Tablet,azithromycin,500,tablet,22.0,cholera,0.04
+2650c7ff-aab6-5bca-aedd-159984875a7b,zinc_20mg_tablet,Zinc Sulphate 20mg Dispersible Tablet,zinc sulphate,20,tablet,3.0,cholera|acute_diarrhoeal_disease,0.04
+7cb04e1c-a8b7-547a-8c5c-1d2daa9892a9,cefixime_200mg_tablet,Cefixime 200mg Tablet,cefixime,200,tablet,12.0,acute_diarrhoeal_disease,0.05
+9950712d-1b3b-53c0-bd23-8bdd66e9ca3b,metronidazole_400mg_tablet,Metronidazole 400mg Tablet,metronidazole,400,tablet,1.5,acute_diarrhoeal_disease,0.05

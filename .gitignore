@@ -1,6 +1,5 @@
 .rocketride/
 .claude/
-.github/
 _ragebaiters_worktree/
 
 # ── Secrets ────────────────────────────────────────────
@@ -19,6 +18,8 @@ ml/artifacts/*.bin
 # ── Raw Datasets (large, re-downloadable) ─────────────
 data/raw/
 *.csv
+!backend/seed/data/*.csv
+!ml/data/*.csv
 *.parquet
 *.h5
 *.hdf5
@@ -60,3 +61,8 @@ supplite/
 data/seed/demo_accounts.json
 data/processed/
 
+
+# ── Build output (AWS packaging) ───────────────────────
+aws/build/
+backend/frontend_dist/
+*.zip

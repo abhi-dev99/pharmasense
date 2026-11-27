@@ -18,7 +18,7 @@ Why this matters:
   This directly improves every NCD demand calculation (demand = pop × prevalence × coverage / 52).
 
 Usage:
-  python data/scripts/07_fix_populations.py --db-password pharmasons99lite
+  python data/scripts/07_fix_populations.py --db-password YOUR_DB_PASSWORD
   (only run AFTER downloading census_2011_pca.xlsx)
 """
 

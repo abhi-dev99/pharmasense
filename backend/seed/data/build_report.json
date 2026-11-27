@@ -1,0 +1,56 @@
+{
+  "districts": {
+    "canonical": 640,
+    "with_centroid": 552,
+    "with_population": 640
+  },
+  "epiclim": {
+    "raw_rows": 8985,
+    "non_numeric_cases_dropped": 1,
+    "bad_dates_dropped": 0,
+    "other_diseases_dropped": 909,
+    "disease_variants_merged": 22,
+    "unplaced_district_rows": 734,
+    "district_match": {
+      "name_pairs": 782,
+      "name_pairs_matched": 624,
+      "rows": 8075,
+      "rows_matched": 7341,
+      "row_coverage": 0.9091,
+      "canonical_districts_reached": 551,
+      "canonical_districts_total": 640
+    },
+    "clean_rows": 6584
+  },
+  "malaria_weekly": {
+    "raw_rows": 449852,
+    "date_min": "2010-01-04",
+    "date_max": "2024-12-23",
+    "negative_or_null_dropped": 0,
+    "district_match": {
+      "name_pairs": 1165,
+      "name_pairs_matched": 759,
+      "rows": 449852,
+      "rows_matched": 377520,
+      "row_coverage": 0.8392,
+      "canonical_districts_reached": 602,
+      "canonical_districts_total": 640
+    },
+    "same_name_duplicates_collapsed": 52,
+    "sub_units_summed_into_district": 3224,
+    "clean_rows": 374244
+  },
+  "epid_weekly_rows": {
+    "total": 58409,
+    "acute_diarrhoeal_disease": 4246,
+    "cholera": 562,
+    "dengue": 1289,
+    "malaria": 52312
+  },
+  "malaria_window": {
+    "from": "2023-01-02",
+    "to": "2024-12-23"
+  },
+  "hospitals": 22,
+  "drugs": 16
+}

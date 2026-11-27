@@ -1,0 +1,23 @@
+id,name,district_id,lat,lon,tier,bed_count
+a4174db7-8319-4494-9585-c4777f408ed9,Rajiv Gandhi Government General Hospital,tamil_nadu__chennai,13.0827,80.2707,State,2600
+c95728a3-b522-5e26-865f-c52632d65d54,Government Stanley Medical College Hospital,tamil_nadu__chennai,13.1061,80.285,State,1500
+854c0b3e-1383-5f6f-8dbe-84ba8822b061,Government District Headquarters Hospital Coimbatore,tamil_nadu__coimbatore,11.0168,76.9558,District,750
+cfd9a9b2-12ea-5d17-9c38-5798bd32918e,Erode Government District Hospital,tamil_nadu__erode,11.341,77.7172,District,500
+b1234567-0000-0000-0000-000000000002,KEM Hospital Mumbai,maharashtra__mumbai,19.0007,72.8337,State,1800
+57d3bf09-e24d-5668-a502-68d742ab372e,Pune District Hospital Sassoon,maharashtra__pune,18.5158,73.8569,State,1400
+e7ca6d61-e09a-5e32-b8b3-ae3b9b9d91d2,Nasik Civil Hospital,maharashtra__nashik,19.9975,73.7898,District,600
+163cd7a9-af27-53b1-a248-eecad67a80b0,Balrampur Hospital Lucknow,uttar_pradesh__lucknow,26.8467,80.9462,State,1200
+9c0f3562-ec31-59e8-aa25-2fe94ffbd2d4,Government District Combined Hospital Varanasi,uttar_pradesh__varanasi,25.3176,82.9739,District,500
+56bae53c-c825-50f5-83ba-59565842a616,Government Medical College Gorakhpur,uttar_pradesh__gorakhpur,26.7606,83.3732,District,700
+1294e145-3289-5fbd-be9f-81b28cf1a909,Government Medical College Thiruvananthapuram,kerala__thiruvananthapuram,8.5241,76.9366,State,1000
+7b26f208-17bf-59b9-bcd2-a0311280b333,Kozhikode Government Medical College,kerala__kozhikode,11.2588,75.7804,State,1200
+7fe5f290-7d21-5cb1-ac85-20aa9bb52703,NRS Medical College and Hospital Kolkata,west_bengal__kolkata,22.5726,88.3639,State,1500
+7349d820-731a-5f7f-873b-836f96bb1502,Burdwan Medical College Hospital,west_bengal__barddhaman,23.2324,87.8615,State,800
+57f96dde-0b6a-5e31-86e2-b1249b93ebcb,SMS Hospital Jaipur,rajasthan__jaipur,26.9124,75.7873,State,2000
+e85edb63-6d45-5c82-97e3-70acd4a65b39,Udaipur Government Hospital,rajasthan__udaipur,24.5854,73.7125,District,600
+b1234567-0000-0000-0000-000000000001,AIIMS New Delhi,delhi__new_delhi,28.5672,77.21,State,2484
+b1234567-0000-0000-0000-000000000003,Victoria Hospital Bengaluru,karnataka__bangalore,12.9634,77.5755,District,1260
+b1234567-0000-0000-0000-000000000004,PGIMER Chandigarh,chandigarh__chandigarh,30.7649,76.7765,State,2204
+c29313bd-7a81-55f9-b15a-39b88a08289f,Sadar Hospital Godda,jharkhand__godda,24.8267,87.2133,District,200
+a8dae1f2-0ad2-5d43-9843-cc4c1ef399e5,District Hospital Budaun,uttar_pradesh__budaun,28.0381,79.1267,District,300
+68a5554f-3fe6-54e7-a5fd-813401da6985,Sadar Hospital Chaibasa,jharkhand__pashchimi_singhbhum,22.5547,85.802,District,250

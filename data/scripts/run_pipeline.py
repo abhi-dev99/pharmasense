@@ -3,7 +3,7 @@ Phase 0 — Unified Data Loader (psycopg2-based)
 Bypasses Supabase REST API entirely. Uses direct PostgreSQL inserts.
 Runs all 4 pipelines: GeoJSON → EpiClim → Medicines → Hospitals
 
-Usage: python data/scripts/run_pipeline.py --db-password pharmasons99lite
+Usage: python data/scripts/run_pipeline.py --db-password YOUR_DB_PASSWORD
 """
 
 import sys

@@ -18,7 +18,7 @@ Time series: 2018-W01 through 2024-W52 (364 weeks)
   - Seasonality: monsoon trough (Jul-Sep), post-monsoon peak (Oct-Dec)
   - Noise: ±8% weekly variation (realistic clinic attendance variance)
 
-Usage: python data/scripts/06_seed_ncd_pipeline.py --db-password pharmasons99lite
+Usage: python data/scripts/06_seed_ncd_pipeline.py --db-password YOUR_DB_PASSWORD
 """
 
 import sys, os, argparse, math, json, random

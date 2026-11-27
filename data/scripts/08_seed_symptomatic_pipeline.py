@@ -27,7 +27,7 @@ NOTE ON RELIABILITY:
 TIME SERIES: 2018-W01 through 2024-W52 (same as NCD pipeline)
 SCHEMA: Extends ncd_demand_weekly table (drops and recreates CHECK constraint)
 
-Usage: python data/scripts/08_seed_symptomatic_pipeline.py --db-password pharmasons99lite
+Usage: python data/scripts/08_seed_symptomatic_pipeline.py --db-password YOUR_DB_PASSWORD
 """
 
 import sys, os, argparse, math, json, random

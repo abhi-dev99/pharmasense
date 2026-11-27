@@ -5,7 +5,7 @@ by the automated medicines pipeline (formulation parsing gap).
 These are standard GoI/WHO essential medicines with public procurement prices.
 Run once — idempotent (ON CONFLICT DO NOTHING).
 
-Usage: python data/scripts/05_seed_critical_drugs.py --db-password pharmasons99lite
+Usage: python data/scripts/05_seed_critical_drugs.py --db-password YOUR_DB_PASSWORD
 """
 import sys, os, argparse
 from pathlib import Path

@@ -1,0 +1,642 @@
+id,name,state,population,centroid_lat,centroid_lon
+jammu_and_kashmir__kupwara,Kupwara,Jammu and Kashmir,988400,34.61102,74.23848
+jammu_and_kashmir__badgam,Badgam,Jammu and Kashmir,855975,34.01547,74.72201
+jammu_and_kashmir__leh_ladakh,Leh(Ladakh),Jammu and Kashmir,151591,34.14372,76.89401
+jammu_and_kashmir__kargil,Kargil,Jammu and Kashmir,159899,,
+jammu_and_kashmir__punch,Punch,Jammu and Kashmir,541508,33.767,74.09571
+jammu_and_kashmir__rajouri,Rajouri,Jammu and Kashmir,729545,33.37725,74.31323
+jammu_and_kashmir__kathua,Kathua,Jammu and Kashmir,700042,32.42882,75.56286
+jammu_and_kashmir__baramula,Baramula,Jammu and Kashmir,1144759,34.20501,74.36221
+jammu_and_kashmir__bandipore,Bandipore,Jammu and Kashmir,445430,34.42324,74.63596
+jammu_and_kashmir__srinagar,Srinagar,Jammu and Kashmir,1404580,34.07474,74.82044
+jammu_and_kashmir__ganderbal,Ganderbal,Jammu and Kashmir,337788,34.19343,74.83435
+jammu_and_kashmir__pulwama,Pulwama,Jammu and Kashmir,636452,33.89829,74.89634
+jammu_and_kashmir__shupiyan,Shupiyan,Jammu and Kashmir,302321,,
+jammu_and_kashmir__anantnag,Anantnag,Jammu and Kashmir,1224995,33.73688,75.14551
+jammu_and_kashmir__kulgam,Kulgam,Jammu and Kashmir,482055,33.6698,75.0148
+jammu_and_kashmir__doda,Doda,Jammu and Kashmir,465535,33.14491,75.5474
+jammu_and_kashmir__ramban,Ramban,Jammu and Kashmir,322193,33.21164,75.2051
+jammu_and_kashmir__kishtwar,Kishtwar,Jammu and Kashmir,261985,,
+jammu_and_kashmir__udhampur,Udhampur,Jammu and Kashmir,630257,33.0,75.16667
+jammu_and_kashmir__reasi,Reasi,Jammu and Kashmir,357345,33.0691,74.83787
+jammu_and_kashmir__jammu,Jammu,Jammu and Kashmir,1737466,,
+jammu_and_kashmir__samba,Samba,Jammu and Kashmir,362150,32.57591,75.12034
+himachal_pradesh__chamba,Chamba,Himachal Pradesh,589482,32.51843,76.23087
+himachal_pradesh__kangra,Kangra,Himachal Pradesh,1714886,32.16667,76.25
+himachal_pradesh__lahul_spiti,Lahul & Spiti,Himachal Pradesh,35845,32.50385,77.58227
+himachal_pradesh__kullu,Kullu,Himachal Pradesh,497295,32.00186,77.379
+himachal_pradesh__mandi,Mandi,Himachal Pradesh,1135376,31.67234,76.95332
+himachal_pradesh__hamirpur,Hamirpur,Himachal Pradesh,516448,31.688,76.51925
+himachal_pradesh__una,Una,Himachal Pradesh,591859,31.47874,76.27507
+himachal_pradesh__bilaspur,Bilaspur,Himachal Pradesh,433760,31.3381,76.76116
+himachal_pradesh__solan,Solan,Himachal Pradesh,659028,30.9259,77.08201
+himachal_pradesh__sirmaur,Sirmaur,Himachal Pradesh,601719,30.75,77.5
+himachal_pradesh__shimla,Shimla,Himachal Pradesh,924414,31.10415,77.17097
+himachal_pradesh__kinnaur,Kinnaur,Himachal Pradesh,95530,,
+punjab__gurdaspur,Gurdaspur,Punjab,2610044,32.16667,75.31667
+punjab__kapurthala,Kapurthala ,Punjab,925729,31.38524,75.30552
+punjab__jalandhar,Jalandhar,Punjab,2491107,31.29201,75.56806
+punjab__hoshiarpur,Hoshiarpur,Punjab,1801819,31.60857,75.84644
+punjab__shahid_bhagat_singh_nagar,Shahid Bhagat Singh Nagar ,Punjab,695357,31.12395,76.12019
+punjab__fatehgarh_sahib,Fatehgarh Sahib,Punjab,681563,30.64667,76.38876
+punjab__ludhiana,Ludhiana,Punjab,3973273,30.90902,75.8516
+punjab__moga,Moga,Punjab,1130799,30.78399,75.16057
+punjab__firozpur,Firozpur,Punjab,2304277,,
+punjab__muktsar,Muktsar,Punjab,1024220,30.4692,74.5182
+punjab__faridkot,Faridkot,Punjab,701260,,
+punjab__bathinda,Bathinda,Punjab,1576850,30.17912,75.0471
+punjab__mansa,Mansa,Punjab,874152,29.877,75.48899
+punjab__patiala,Patiala,Punjab,2152798,30.20909,76.33987
+punjab__amritsar,Amritsar ,Punjab,2828464,31.63431,74.87368
+punjab__tarn_taran,Tarn Taran,Punjab,1271482,,
+punjab__rupnagar,Rupnagar,Punjab,777483,31.09168,76.52727
+punjab__sahibzada_ajit_singh_nagar,Sahibzada Ajit Singh Nagar,Punjab,1129529,30.70412,76.71769
+punjab__sangrur,Sangrur,Punjab,1879659,30.20934,75.81842
+punjab__barnala,Barnala,Punjab,676298,30.37047,75.50402
+chandigarh__chandigarh,Chandigarh,Chandigarh,1198600,30.72984,76.78415
+uttarakhand__uttarkashi,Uttarkashi,Uttarakhand,374855,30.7291,78.44035
+uttarakhand__chamoli,Chamoli,Uttarakhand,444718,30.5,79.5
+uttarakhand__rudraprayag,Rudraprayag,Uttarakhand,275146,30.301,79.06288
+uttarakhand__tehri_garhwal,Tehri Garhwal,Uttarakhand,702876,30.5,78.66667
+uttarakhand__dehradun,Dehradun,Uttarakhand,1926816,30.32556,78.04368
+uttarakhand__garhwal,Garhwal,Uttarakhand,780485,,
+uttarakhand__pithoragarh,Pithoragarh,Uttarakhand,549007,29.58587,80.21517
+uttarakhand__bageshwar,Bageshwar,Uttarakhand,295148,30.0085,79.93005
+uttarakhand__almora,"Almora
+",Uttarakhand,706936,29.70309,79.43317
+uttarakhand__champawat,Champawat,Uttarakhand,294864,29.23631,80.10172
+uttarakhand__nainital,Nainital,Uttarakhand,1084078,29.29478,79.41548
+uttarakhand__udham_singh_nagar,Udham Singh Nagar,Uttarakhand,1872542,29.0481,79.43131
+uttarakhand__hardwar,Hardwar,Uttarakhand,2146820,29.91235,78.00872
+haryana__panchkula,Panchkula,Haryana,637421,30.71377,76.86828
+haryana__ambala,Ambala,Haryana,1281388,30.38437,76.77042
+haryana__yamunanagar,Yamunanagar,Haryana,1378887,30.2112,77.28639
+haryana__kurukshetra,Kurukshetra,Haryana,1095491,29.96937,76.84828
+haryana__kaithal,Kaithal,Haryana,1220012,29.82282,76.37831
+haryana__karnal,Karnal,Haryana,1709491,29.68033,76.98963
+haryana__panipat,Panipat,Haryana,1368930,29.39128,76.97717
+haryana__sonipat,Sonipat,Haryana,1646664,,
+haryana__jind,Jind,Haryana,1515103,29.30183,76.33847
+haryana__fatehabad,Fatehabad,Haryana,1069776,29.51238,75.42918
+haryana__sirsa,Sirsa,Haryana,1470855,29.58333,75.08333
+haryana__hisar,Hisar,Haryana,1980460,,
+haryana__bhiwani,Bhiwani,Haryana,1856125,,
+haryana__rohtak,Rohtak,Haryana,1205135,28.90109,76.58019
+haryana__jhajjar,Jhajjar,Haryana,1088393,28.53364,76.68981
+haryana__mahendragarh,Mahendragarh,Haryana,1047150,,
+haryana__rewari,Rewari,Haryana,1022444,,
+haryana__gurgaon,Gurgaon,Haryana,1719834,28.43605,77.00853
+haryana__mewat,Mewat ,Haryana,1236999,28.04526,77.0458
+haryana__faridabad,Faridabad,Haryana,2055187,28.40315,77.31056
+haryana__palwal,Palwal ,Haryana,1184130,28.17696,77.37311
+delhi__north_west,North West,Delhi,4152476,,
+delhi__north,North,Delhi,1008414,,
+delhi__north_east,North East,Delhi,2545655,,
+delhi__east,East,Delhi,1941184,,
+delhi__new_delhi,New Delhi,Delhi,161264,28.6139,77.20901
+delhi__central,Central,Delhi,661300,,
+delhi__west,West,Delhi,2888183,,
+delhi__south_west,South West,Delhi,2603952,28.59449,76.90651
+delhi__south,South,Delhi,3102461,28.59449,76.90651
+rajasthan__ganganagar,Ganganagar ,Rajasthan,2236246,29.90495,73.87929
+rajasthan__hanumangarh,Hanumangarh,Rajasthan,2015393,29.57603,74.33422
+rajasthan__bikaner,Bikaner,Rajasthan,2684558,28.01593,73.31714
+rajasthan__churu,Churu,Rajasthan,2316171,28.20614,74.69191
+rajasthan__jhunjhunun,Jhunjhunun,Rajasthan,2426892,28.1288,75.39926
+rajasthan__alwar,Alwar,Rajasthan,4172508,27.5,76.5
+rajasthan__bharatpur,Bharatpur,Rajasthan,2894110,27.26521,77.36913
+rajasthan__dhaulpur,Dhaulpur,Rajasthan,1370155,,
+rajasthan__karauli,Karauli,Rajasthan,1656030,26.51668,77.05773
+rajasthan__sawai_madhopur,Sawai Madhopur,Rajasthan,1516692,26.22914,76.30453
+rajasthan__dausa,Dausa,Rajasthan,1856084,26.80487,76.44375
+rajasthan__jaipur,Jaipur,Rajasthan,7524887,26.91546,75.81898
+rajasthan__sikar,Sikar,Rajasthan,3040460,27.66283,75.02793
+rajasthan__nagaur,Nagaur,Rajasthan,3756372,27.06079,74.17668
+rajasthan__jodhpur,Jodhpur,Rajasthan,4187255,26.29677,73.03514
+rajasthan__jaisalmer,Jaisalmer,Rajasthan,760780,27.02802,70.77851
+rajasthan__barmer,Barmer,Rajasthan,2956898,25.5819,71.61966
+rajasthan__jalor,Jalor,Rajasthan,2076760,25.3476,72.62609
+rajasthan__sirohi,Sirohi,Rajasthan,1176905,24.8114,72.83003
+rajasthan__pali,Pali,Rajasthan,2313929,25.60409,73.41561
+rajasthan__ajmer,Ajmer,Rajasthan,2933391,26.4691,74.639
+rajasthan__tonk,Tonk,Rajasthan,1614100,26.12215,75.66375
+rajasthan__bundi,Bundi,Rajasthan,1261578,25.5,75.83333
+rajasthan__bhilwara,Bhilwara,Rajasthan,2735191,25.48877,74.69961
+rajasthan__rajsamand,Rajsamand,Rajasthan,1313466,25.29132,73.82449
+rajasthan__dungarpur,Dungarpur,Rajasthan,1576881,23.66667,73.75
+rajasthan__banswara,Banswara,Rajasthan,2041278,23.73389,74.46138
+rajasthan__chittaurgarh,Chittaurgarh,Rajasthan,1753796,24.7178,74.4721
+rajasthan__kota,Kota,Rajasthan,2215630,25.1737,75.85742
+rajasthan__baran,Baran,Rajasthan,1388597,24.91766,76.69628
+rajasthan__jhalawar,Jhalawar,Rajasthan,1602520,24.31256,76.5228
+rajasthan__udaipur,Udaipur,Rajasthan,3484590,24.57872,73.68626
+rajasthan__pratapgarh,Pratapgarh,Rajasthan,985554,24.03335,74.78013
+uttar_pradesh__saharanpur,Saharanpur,Uttar Pradesh,3936528,29.98808,77.50813
+uttar_pradesh__muzaffarnagar,Muzaffarnagar,Uttar Pradesh,4705497,29.44801,77.74069
+uttar_pradesh__bijnor,Bijnor,Uttar Pradesh,4182200,,
+uttar_pradesh__moradabad,Moradabad,Uttar Pradesh,5419234,,
+uttar_pradesh__rampur,Rampur,Uttar Pradesh,2652626,,
+uttar_pradesh__jyotiba_phule_nagar,Jyotiba Phule Nagar,Uttar Pradesh,2089810,,
+uttar_pradesh__meerut,Meerut,Uttar Pradesh,3910757,,
+uttar_pradesh__baghpat,Baghpat,Uttar Pradesh,1479780,,
+uttar_pradesh__ghaziabad,Ghaziabad,Uttar Pradesh,5316617,28.67115,77.41204
+uttar_pradesh__gautam_buddha_nagar,Gautam Buddha Nagar,Uttar Pradesh,1871649,28.62923,77.38417
+uttar_pradesh__bulandshahr,Bulandshahr ,Uttar Pradesh,3973764,28.52467,77.59965
+uttar_pradesh__aligarh,Aligarh,Uttar Pradesh,4172179,27.83333,78.16667
+uttar_pradesh__mahamaya_nagar,Mahamaya Nagar,Uttar Pradesh,1776929,,
+uttar_pradesh__mathura,Mathura,Uttar Pradesh,2892659,27.63333,77.58333
+uttar_pradesh__agra,Agra,Uttar Pradesh,5018119,27.17526,78.00982
+uttar_pradesh__firozabad,Firozabad,Uttar Pradesh,2836981,27.17737,78.38991
+uttar_pradesh__mainpuri,Mainpuri,Uttar Pradesh,2121957,27.20982,79.04814
+uttar_pradesh__budaun,Budaun,Uttar Pradesh,4181272,28.06831,79.04607
+uttar_pradesh__bareilly,Bareilly,Uttar Pradesh,5051690,28.41667,79.38333
+uttar_pradesh__pilibhit,Pilibhit,Uttar Pradesh,2306472,28.69081,79.83107
+uttar_pradesh__shahjahanpur,Shahjahanpur,Uttar Pradesh,3414315,27.91263,79.74656
+uttar_pradesh__kheri,Kheri,Uttar Pradesh,4566644,27.98506,80.75385
+uttar_pradesh__sitapur,Sitapur,Uttar Pradesh,5092156,27.50464,80.82947
+uttar_pradesh__hardoi,Hardoi,Uttar Pradesh,4647958,27.33858,80.09753
+uttar_pradesh__unnao,Unnao,Uttar Pradesh,3529955,26.5755,80.61376
+uttar_pradesh__lucknow,Lucknow,Uttar Pradesh,5212358,26.84201,80.94786
+uttar_pradesh__rae_bareli,Rae Bareli,Uttar Pradesh,3867455,,
+uttar_pradesh__farrukhabad,Farrukhabad,Uttar Pradesh,2140894,27.43719,79.48913
+uttar_pradesh__kannauj,Kannauj,Uttar Pradesh,1881303,26.9997,79.68861
+uttar_pradesh__etawah,Etawah,Uttar Pradesh,1796351,26.71832,79.09025
+uttar_pradesh__auraiya,Auraiya,Uttar Pradesh,1566652,26.65573,79.51505
+uttar_pradesh__kanpur_dehat,Kanpur Dehat,Uttar Pradesh,2039800,,
+uttar_pradesh__kanpur_nagar,Kanpur Nagar,Uttar Pradesh,5202626,26.44021,80.26931
+uttar_pradesh__jalaun,Jalaun ,Uttar Pradesh,1919185,26.10555,79.42765
+uttar_pradesh__jhansi,Jhansi,Uttar Pradesh,2269673,25.53013,78.65242
+uttar_pradesh__lalitpur,Lalitpur,Uttar Pradesh,1387276,24.70038,78.51867
+uttar_pradesh__hamirpur,Hamirpur,Uttar Pradesh,1254059,,
+uttar_pradesh__mahoba,Mahoba,Uttar Pradesh,994764,25.36177,79.70499
+uttar_pradesh__banda,Banda,Uttar Pradesh,2043464,25.62407,80.44805
+uttar_pradesh__chitrakoot,Chitrakoot,Uttar Pradesh,1126238,,
+uttar_pradesh__fatehpur,Fatehpur,Uttar Pradesh,2989811,25.84354,80.918
+uttar_pradesh__pratapgarh,Pratapgarh,Uttar Pradesh,3644397,25.75,81.75
+uttar_pradesh__kaushambi,Kaushambi,Uttar Pradesh,1816549,25.53609,81.44673
+uttar_pradesh__allahabad,Allahabad ,Uttar Pradesh,6761986,25.43813,81.8338
+uttar_pradesh__bara_banki,Bara Banki,Uttar Pradesh,3702948,26.90133,81.21516
+uttar_pradesh__faizabad,Faizabad,Uttar Pradesh,2806137,,
+uttar_pradesh__ambedkar_nagar,Ambedkar Nagar,Uttar Pradesh,2723113,26.4035,82.60728
+uttar_pradesh__sultanpur,Sultanpur,Uttar Pradesh,4312120,,
+uttar_pradesh__bahraich,Bahraich,Uttar Pradesh,3960772,,
+uttar_pradesh__shrawasti,Shrawasti,Uttar Pradesh,1268908,27.50834,82.02636
+uttar_pradesh__balrampur,Balrampur,Uttar Pradesh,2440088,27.45048,82.39542
+uttar_pradesh__gonda,Gonda,Uttar Pradesh,3899662,27.10967,81.91833
+uttar_pradesh__siddharthnagar,Siddharthnagar,Uttar Pradesh,2906414,,
+uttar_pradesh__basti,Basti,Uttar Pradesh,2798719,,
+uttar_pradesh__sant_kabir_nagar,Sant Kabir Nagar,Uttar Pradesh,1947813,26.78827,82.96008
+uttar_pradesh__mahrajganj,Mahrajganj,Uttar Pradesh,3048829,,
+uttar_pradesh__gorakhpur,Gorakhpur,Uttar Pradesh,5043214,26.67114,83.36457
+uttar_pradesh__kushinagar,Kushinagar,Uttar Pradesh,4048003,26.74383,83.91623
+uttar_pradesh__deoria,Deoria,Uttar Pradesh,3521527,26.42385,83.76273
+uttar_pradesh__azamgarh,Azamgarh,Uttar Pradesh,5239698,26.0227,83.02887
+uttar_pradesh__mau,Mau,Uttar Pradesh,2505163,26.03769,83.49793
+uttar_pradesh__ballia,Ballia,Uttar Pradesh,3679185,25.87793,84.11996
+uttar_pradesh__jaunpur,Jaunpur,Uttar Pradesh,5103753,25.79559,82.48834
+uttar_pradesh__ghazipur,Ghazipur,Uttar Pradesh,4111285,25.60351,83.50745
+uttar_pradesh__chandauli,Chandauli,Uttar Pradesh,2217608,25.12658,83.24966
+uttar_pradesh__varanasi,Varanasi,Uttar Pradesh,4175531,25.33565,83.00763
+uttar_pradesh__sant_ravidas_nagar_bhadohi,Sant Ravidas Nagar (Bhadohi),Uttar Pradesh,1792266,25.35603,82.50058
+uttar_pradesh__mirzapur,Mirzapur,Uttar Pradesh,2835634,25.10105,82.62575
+uttar_pradesh__sonbhadra,Sonbhadra,Uttar Pradesh,2115178,24.38658,83.07863
+uttar_pradesh__etah,Etah,Uttar Pradesh,2015153,,
+uttar_pradesh__kanshiram_nagar,Kanshiram Nagar,Uttar Pradesh,1631581,,
+bihar__pashchim_champaran,Pashchim Champaran,Bihar,4468752,,
+bihar__purba_champaran,Purba Champaran,Bihar,5790999,,
+bihar__sheohar,Sheohar,Bihar,745252,,
+bihar__sitamarhi,Sitamarhi,Bihar,3887913,,
+bihar__madhubani,Madhubani,Bihar,5096003,26.35007,86.22915
+bihar__supaul,Supaul,Bihar,2531405,,
+bihar__araria,Araria,Bihar,3192902,26.26499,87.37163
+bihar__kishanganj,Kishanganj,Bihar,1919669,,
+bihar__purnia,Purnia,Bihar,3707399,26.0,87.5
+bihar__katihar,Katihar,Bihar,3487553,25.5591,87.64746
+bihar__madhepura,Madhepura,Bihar,2273261,,
+bihar__saharsa,Saharsa,Bihar,2158447,25.83264,86.61489
+bihar__darbhanga,Darbhanga,Bihar,4471413,26.08314,86.03257
+bihar__muzaffarpur,Muzaffarpur,Bihar,5452230,26.14866,85.34001
+bihar__gopalganj,Gopalganj,Bihar,2909498,26.42073,84.37406
+bihar__siwan,Siwan,Bihar,3782175,26.131,84.39126
+bihar__saran,Saran,Bihar,4487853,25.90835,84.78075
+bihar__vaishali,Vaishali,Bihar,3969051,25.95323,85.14458
+bihar__samastipur,Samastipur,Bihar,4839562,25.77449,85.86627
+bihar__begusarai,Begusarai,Bihar,3373436,,
+bihar__khagaria,Khagaria,Bihar,1892966,25.49169,86.69911
+bihar__bhagalpur,Bhagalpur,Bihar,3449778,25.28718,87.13033
+bihar__banka,Banka,Bihar,2310738,24.86557,86.87279
+bihar__munger,Munger,Bihar,1553275,25.22081,86.5172
+bihar__lakhisarai,Lakhisarai,Bihar,1136665,25.1677,86.05936
+bihar__sheikhpura,Sheikhpura,Bihar,722649,25.12635,85.81511
+bihar__nalanda,Nalanda,Bihar,3267949,25.13649,85.44365
+bihar__patna,Patna,Bihar,6630337,25.60932,85.12353
+bihar__bhojpur,Bhojpur,Bihar,3098461,25.25,84.25
+bihar__buxar,Buxar,Bihar,1937784,25.56207,84.01567
+bihar__kaimur_bhabua,Kaimur (Bhabua),Bihar,1846970,,
+bihar__rohtas,Rohtas,Bihar,3361372,24.67235,83.9209
+bihar__aurangabad,Aurangabad,Bihar,2884583,24.78631,84.41449
+bihar__gaya,Gaya,Bihar,4987026,24.79644,85.00796
+bihar__nawada,Nawada,Bihar,2520129,24.81812,85.51856
+bihar__jamui,Jamui,Bihar,1999169,24.96785,86.17351
+bihar__jehanabad,Jehanabad ,Bihar,1277939,25.15247,85.00688
+bihar__arwal,Arwal,Bihar,795898,25.18078,84.6592
+sikkim__north_district,North  District,Sikkim,49637,,
+sikkim__west_district,West District,Sikkim,154939,,
+sikkim__south_district,South District,Sikkim,166767,,
+sikkim__east_district,East District,Sikkim,322045,,
+arunachal_pradesh__tawang,Tawang,Arunachal Pradesh,56755,,
+arunachal_pradesh__west_kameng,West Kameng,Arunachal Pradesh,95332,27.4,92.35
+arunachal_pradesh__east_kameng,East Kameng,Arunachal Pradesh,89362,27.3,93.05
+arunachal_pradesh__papum_pare,Papum Pare,Arunachal Pradesh,200521,27.28637,93.61877
+arunachal_pradesh__upper_subansiri,Upper Subansiri,Arunachal Pradesh,94766,28.3,94.0
+arunachal_pradesh__west_siang,West Siang,Arunachal Pradesh,127501,28.4,94.55
+arunachal_pradesh__east_siang,East Siang,Arunachal Pradesh,112670,28.3,95.15
+arunachal_pradesh__upper_siang,Upper Siang,Arunachal Pradesh,40110,28.7312,95.03773
+arunachal_pradesh__changlang,Changlang,Arunachal Pradesh,168329,27.13984,95.73825
+arunachal_pradesh__tirap,Tirap,Arunachal Pradesh,127162,27.03017,95.49792
+arunachal_pradesh__lower_subansiri,Lower Subansiri,Arunachal Pradesh,94291,27.8,93.6
+arunachal_pradesh__kurung_kumey,Kurung Kumey,Arunachal Pradesh,104564,27.98637,93.15783
+arunachal_pradesh__dibang_valley,Dibang Valley,Arunachal Pradesh,9089,28.83417,95.94523
+arunachal_pradesh__lower_dibang_valley,Lower Dibang Valley,Arunachal Pradesh,61414,28.21496,95.87877
+arunachal_pradesh__lohit,Lohit,Arunachal Pradesh,165490,27.82391,95.8619
+arunachal_pradesh__anjaw,Anjaw,Arunachal Pradesh,24037,,
+nagaland__mon,Mon,Nagaland,284202,26.75,94.83333
+nagaland__mokokchung,Mokokchung,Nagaland,221018,26.47959,94.51053
+nagaland__zunheboto,Zunheboto,Nagaland,159847,,
+nagaland__wokha,Wokha,Nagaland,188904,,
+nagaland__dimapur,Dimapur ,Nagaland,430189,25.91174,93.7217
+nagaland__phek,Phek,Nagaland,185582,,
+nagaland__tuensang,Tuensang,Nagaland,223260,,
+nagaland__longleng,Longleng,Nagaland,57331,,
+nagaland__kiphire,Kiphire,Nagaland,84041,25.81551,94.84166
+nagaland__kohima,Kohima,Nagaland,304335,25.75,94.16667
+nagaland__peren,Peren,Nagaland,108133,,
+manipur__senapati,Senapati,Manipur,544134,,
+manipur__tamenglong,Tamenglong ,Manipur,159727,24.9354,93.56791
+manipur__churachandpur,Churachandpur,Manipur,311325,24.3787,93.697
+manipur__bishnupur,Bishnupur,Manipur,269597,,
+manipur__thoubal,Thoubal,Manipur,479426,24.62459,94.04248
+manipur__imphal_west,Imphal West,Manipur,588247,24.75733,93.85848
+manipur__imphal_east,Imphal East,Manipur,517975,24.85154,94.00948
+manipur__ukhrul,Ukhrul,Manipur,208953,,
+manipur__chandel,Chandel,Manipur,163737,24.31974,94.0211
+mizoram__mamit,Mamit,Mizoram,98077,,
+mizoram__kolasib,Kolasib,Mizoram,95341,24.18948,92.71332
+mizoram__aizawl,Aizawl,Mizoram,454602,23.74352,92.73829
+mizoram__champhai,Champhai,Mizoram,142799,23.63173,93.34932
+mizoram__serchhip,Serchhip,Mizoram,73744,23.38589,92.9306
+mizoram__lunglei,Lunglei,Mizoram,183322,22.89855,92.75192
+mizoram__lawngtlai,Lawngtlai,Mizoram,133883,,
+mizoram__saiha,Saiha,Mizoram,64247,,
+tripura__west_tripura,West Tripura ,Tripura,1959801,23.91667,91.5
+tripura__south_tripura,South Tripura ,Tripura,994813,23.5,91.66667
+tripura__dhalai,Dhalai,Tripura,429529,23.83181,91.96582
+tripura__north_tripura,North Tripura,Tripura,788067,24.09215,92.24512
+meghalaya__west_garo_hills,West Garo Hills,Meghalaya,730540,25.60631,90.21139
+meghalaya__east_garo_hills,East Garo Hills,Meghalaya,361036,25.61849,90.63422
+meghalaya__south_garo_hills,South Garo Hills,Meghalaya,161638,25.34797,90.56578
+meghalaya__west_khasi_hills,West Khasi Hills,Meghalaya,435469,25.58174,91.2891
+meghalaya__ribhoi,Ribhoi,Meghalaya,293946,25.88685,91.86158
+meghalaya__east_khasi_hills,East Khasi Hills,Meghalaya,937941,25.40237,91.83254
+meghalaya__jaintia_hills,Jaintia Hills,Meghalaya,448714,25.5,92.25
+assam__kokrajhar,Kokrajhar,Assam,1007465,26.58688,90.29293
+assam__dhubri,Dhubri,Assam,2213636,26.01895,89.94189
+assam__goalpara,Goalpara,Assam,1144923,26.17836,90.62267
+assam__barpeta,Barpeta,Assam,1923328,26.34142,91.01674
+assam__morigaon,Morigaon,Assam,1087278,26.27886,92.3045
+assam__nagaon,Nagaon,Assam,3206756,26.30415,92.71606
+assam__sonitpur,Sonitpur,Assam,2185077,26.74684,92.71606
+assam__lakhimpur,Lakhimpur,Assam,1183482,27.08272,93.99784
+assam__dhemaji,Dhemaji,Assam,779193,27.46683,94.51787
+assam__tinsukia,Tinsukia,Assam,1508036,27.52017,95.53063
+assam__dibrugarh,Dibrugarh,Assam,1506226,27.48446,94.90194
+assam__sivasagar,Sivasagar,Assam,1307167,26.98349,94.63942
+assam__jorhat,Jorhat,Assam,1240398,26.75779,94.20796
+assam__golaghat,Golaghat,Assam,1211590,26.4049,94.03209
+assam__karbi_anglong,Karbi Anglong,Assam,1086017,25.98622,93.48345
+assam__dima_hasao,Dima Hasao,Assam,243140,25.40036,93.07523
+assam__cachar,Cachar,Assam,1972154,24.75864,92.88166
+assam__karimganj,Karimganj,Assam,1395332,24.84835,92.33221
+assam__hailakandi,Hailakandi,Assam,748716,24.68845,92.57382
+assam__bongaigaon,Bongaigaon,Assam,839008,26.41238,90.5715
+assam__chirang,Chirang,Assam,547557,26.64642,90.62416
+assam__kamrup,Kamrup,Assam,1723366,26.12756,91.29987
+assam__kamrup_metropolitan,Kamrup Metropolitan,Assam,1424009,,
+assam__nalbari,Nalbari,Assam,876296,26.42386,91.45123
+assam__baksa,Baksa,Assam,1078933,26.62759,91.46191
+assam__darrang,Darrang,Assam,1054432,26.68732,92.40685
+assam__udalguri,Udalguri,Assam,944467,26.7712,92.10598
+west_bengal__darjiling,Darjiling ,West Bengal,2097307,26.87003,88.36088
+west_bengal__jalpaiguri,Jalpaiguri ,West Bengal,4398120,26.4733,88.67887
+west_bengal__koch_bihar,Koch Bihar ,West Bengal,3201439,,
+west_bengal__uttar_dinajpur,Uttar Dinajpur,West Bengal,3414992,25.8708,87.9626
+west_bengal__dakshin_dinajpur,Dakshin Dinajpur,West Bengal,1903629,25.38703,88.50472
+west_bengal__maldah,Maldah ,West Bengal,4529852,25.00574,88.13985
+west_bengal__murshidabad,Murshidabad ,West Bengal,8067297,24.1746,88.27213
+west_bengal__birbhum,Birbhum,West Bengal,3977435,24.0,87.58333
+west_bengal__barddhaman,Barddhaman ,West Bengal,8764297,23.40788,87.85612
+west_bengal__nadia,Nadia ,West Bengal,5868482,23.48454,88.55676
+west_bengal__north_twenty_four_parganas,North Twenty Four Parganas,West Bengal,11367409,22.64209,88.88356
+west_bengal__hugli,Hugli ,West Bengal,6267707,22.90521,88.37606
+west_bengal__bankura,Bankura ,West Bengal,4084491,23.13195,87.2074
+west_bengal__puruliya,Puruliya,West Bengal,3327527,23.32739,86.36659
+west_bengal__haora,Haora ,West Bengal,5507839,22.57363,88.3251
+west_bengal__kolkata,Kolkata,West Bengal,5106581,22.56664,88.35449
+west_bengal__south_twenty_four_parganas,South Twenty Four Parganas,West Bengal,9268969,22.57607,88.42007
+west_bengal__paschim_medinipur,Paschim Medinipur,West Bengal,6715500,22.3523,87.43418
+west_bengal__purba_medinipur,Purba Medinipur,West Bengal,5787029,22.06217,87.83672
+jharkhand__garhwa,Garhwa ,Jharkhand,1502193,24.15529,83.82523
+jharkhand__chatra,Chatra,Jharkhand,1184332,24.20162,84.87818
+jharkhand__kodarma,Kodarma,Jharkhand,813405,,
+jharkhand__giridih,Giridih,Jharkhand,2777154,24.16089,86.25114
+jharkhand__deoghar,Deoghar,Jharkhand,1694443,24.47664,86.60673
+jharkhand__godda,Godda,Jharkhand,1491708,24.74334,87.29285
+jharkhand__sahibganj,Sahibganj,Jharkhand,1306618,25.24426,87.63481
+jharkhand__pakur,Pakur,Jharkhand,1022546,24.63796,87.85587
+jharkhand__dhanbad,Dhanbad,Jharkhand,3048584,23.79528,86.43096
+jharkhand__bokaro,Bokaro,Jharkhand,2342044,23.69913,85.99107
+jharkhand__lohardaga,Lohardaga,Jharkhand,524422,23.38755,84.83107
+jharkhand__purbi_singhbhum,Purbi Singhbhum,Jharkhand,2605043,22.80921,86.20915
+jharkhand__palamu,Palamu,Jharkhand,2202973,23.91667,84.08333
+jharkhand__latehar,Latehar,Jharkhand,825578,23.74187,84.51301
+jharkhand__hazaribagh,Hazaribagh,Jharkhand,1969744,,
+jharkhand__ramgarh,Ramgarh,Jharkhand,1078216,,
+jharkhand__dumka,Dumka,Jharkhand,1500669,24.25385,87.30065
+jharkhand__jamtara,Jamtara,Jharkhand,898331,23.92329,86.77353
+jharkhand__ranchi,Ranchi,Jharkhand,3309513,23.37005,85.32504
+jharkhand__khunti,Khunti,Jharkhand,604024,23.10018,85.34546
+jharkhand__gumla,Gumla,Jharkhand,1164262,23.09167,84.57385
+jharkhand__simdega,Simdega,Jharkhand,680898,22.66643,84.55027
+jharkhand__pashchimi_singhbhum,Pashchimi Singhbhum,Jharkhand,1706100,22.78592,86.17161
+jharkhand__saraikela_kharsawan,Saraikela-Kharsawan,Jharkhand,1209509,22.75739,85.9173
+odisha__bargarh,Bargarh,Odisha,1682157,21.34776,83.65768
+odisha__jharsuguda,Jharsuguda,Odisha,658103,21.87705,84.00905
+odisha__sambalpur,Sambalpur,Odisha,1182303,21.47064,83.98369
+odisha__debagarh,Debagarh,Odisha,354907,21.53708,84.73012
+odisha__sundargarh,Sundargarh,Odisha,2377370,22.13076,83.98908
+odisha__kendujhar,Kendujhar,Odisha,2046102,,
+odisha__mayurbhanj,Mayurbhanj,Odisha,2861490,21.75,86.5
+odisha__baleshwar,Baleshwar,Odisha,2635262,21.47172,86.89096
+odisha__bhadrak,Bhadrak,Odisha,1710641,21.06333,86.50537
+odisha__kendrapara,Kendrapara ,Odisha,1635717,20.5004,86.43171
+odisha__jagatsinghapur,Jagatsinghapur ,Odisha,1291178,20.25939,86.16609
+odisha__cuttack,Cuttack,Odisha,2980427,20.4686,85.8792
+odisha__jajapur,Jajapur  ,Odisha,2075014,20.85227,86.33857
+odisha__dhenkanal,Dhenkanal,Odisha,1354592,20.75,85.5
+odisha__anugul,Anugul  ,Odisha,1446589,20.83824,85.09739
+odisha__nayagarh,Nayagarh  ,Odisha,1093372,20.11607,85.11196
+odisha__khordha,Khordha ,Odisha,2557067,20.22565,85.56059
+odisha__puri,Puri,Odisha,1929129,19.80761,85.82525
+odisha__ganjam,Ganjam,Odisha,4007674,19.41297,85.0471
+odisha__gajapati,Gajapati,Odisha,656186,19.19557,84.19298
+odisha__kandhamal,Kandhamal,Odisha,832541,20.13069,84.07905
+odisha__baudh,Baudh,Odisha,500996,20.84156,84.32133
+odisha__subarnapur,Subarnapur,Odisha,692942,19.45942,84.38473
+odisha__balangir,Balangir,Odisha,1872650,20.7501,83.30613
+odisha__nuapada,Nuapada,Odisha,693168,20.7691,82.51863
+odisha__kalahandi,Kalahandi,Odisha,1790740,19.75,83.0
+odisha__rayagada,Rayagada  ,Odisha,1099188,19.1721,83.33503
+odisha__nabarangapur,Nabarangapur ,Odisha,1386543,19.22883,82.56683
+odisha__koraput,Koraput,Odisha,1566768,18.7232,82.60812
+odisha__malkangiri,Malkangiri  ,Odisha,696359,18.35835,81.89824
+chhattisgarh__koriya,Koriya,Chhattisgarh,748286,23.4316,82.31383
+chhattisgarh__surguja,Surguja,Chhattisgarh,2679957,23.25,83.0
+chhattisgarh__jashpur,Jashpur ,Chhattisgarh,967181,22.76678,83.95305
+chhattisgarh__raigarh,Raigarh,Chhattisgarh,1696613,22.5,83.5
+chhattisgarh__korba,Korba ,Chhattisgarh,1370296,22.35475,82.71109
+chhattisgarh__janjgir_champa,Janjgir - Champa,Chhattisgarh,1839388,21.96713,82.66472
+chhattisgarh__bilaspur,Bilaspur,Chhattisgarh,3024897,21.98934,82.10996
+chhattisgarh__kabeerdham,Kabeerdham,Chhattisgarh,934085,,
+chhattisgarh__rajnandgaon,Rajnandgaon,Chhattisgarh,1745614,20.97274,80.69156
+chhattisgarh__durg,Durg,Chhattisgarh,3797401,21.19904,81.39795
+chhattisgarh__raipur,Raipur,Chhattisgarh,4615055,21.23809,81.6337
+chhattisgarh__mahasamund,Mahasamund,Chhattisgarh,1172826,21.18823,82.48485
+chhattisgarh__dhamtari,Dhamtari ,Chhattisgarh,908255,20.70845,81.54813
+chhattisgarh__uttar_bastar_kanker,Uttar Bastar Kanker,Chhattisgarh,850520,,
+chhattisgarh__bastar,Bastar,Chhattisgarh,1604871,19.11913,81.82919
+chhattisgarh__narayanpur,Narayanpur,Chhattisgarh,158783,19.5842,81.1137
+chhattisgarh__dakshin_bastar_dantewada,Dakshin Bastar Dantewada,Chhattisgarh,606015,,
+chhattisgarh__bijapur,Bijapur,Chhattisgarh,289846,,
+madhya_pradesh__sheopur,Sheopur ,Madhya Pradesh,781155,25.66566,76.69548
+madhya_pradesh__morena,Morena,Madhya Pradesh,2232614,26.16667,77.5
+madhya_pradesh__bhind,Bhind,Madhya Pradesh,1933983,26.5,78.75
+madhya_pradesh__gwalior,Gwalior,Madhya Pradesh,2307641,26.20372,78.15736
+madhya_pradesh__datia,Datia,Madhya Pradesh,893461,25.75,78.5
+madhya_pradesh__shivpuri,Shivpuri,Madhya Pradesh,1960154,25.37524,77.82812
+madhya_pradesh__tikamgarh,Tikamgarh,Madhya Pradesh,1641174,24.85578,79.04706
+madhya_pradesh__chhatarpur,Chhatarpur,Madhya Pradesh,2001406,24.40068,79.89732
+madhya_pradesh__panna,Panna,Madhya Pradesh,1154390,24.5,80.25
+madhya_pradesh__sagar,Sagar,Madhya Pradesh,2701048,23.80961,78.75911
+madhya_pradesh__damoh,Damoh,Madhya Pradesh,1435685,23.75,79.58333
+madhya_pradesh__satna,Satna,Madhya Pradesh,2531245,24.5,81.0
+madhya_pradesh__rewa,Rewa,Madhya Pradesh,2685885,24.75672,81.65493
+madhya_pradesh__umaria,Umaria,Madhya Pradesh,732206,23.64319,80.9424
+madhya_pradesh__neemuch,Neemuch ,Madhya Pradesh,938106,24.63017,75.18311
+madhya_pradesh__mandsaur,Mandsaur,Madhya Pradesh,1522211,24.26513,75.38718
+madhya_pradesh__ratlam,Ratlam,Madhya Pradesh,1652420,23.48059,74.91932
+madhya_pradesh__ujjain,Ujjain,Madhya Pradesh,2256342,23.18851,75.77166
+madhya_pradesh__shajapur,Shajapur,Madhya Pradesh,1717846,23.37074,76.62052
+madhya_pradesh__dewas,Dewas,Madhya Pradesh,1775801,23.0,76.16667
+madhya_pradesh__dhar,Dhar,Madhya Pradesh,2482252,22.5,75.25
+madhya_pradesh__indore,Indore,Madhya Pradesh,3721116,22.76654,75.90069
+madhya_pradesh__khargone_west_nimar,Khargone (West Nimar),Madhya Pradesh,2127087,21.8256,75.61418
+madhya_pradesh__barwani,Barwani ,Madhya Pradesh,1573848,22.03336,74.89784
+madhya_pradesh__rajgarh,Rajgarh,Madhya Pradesh,1755473,23.87167,76.77489
+madhya_pradesh__vidisha,Vidisha,Madhya Pradesh,1656742,23.52258,77.8148
+madhya_pradesh__bhopal,Bhopal,Madhya Pradesh,2692648,23.25849,77.40199
+madhya_pradesh__sehore,Sehore,Madhya Pradesh,1489188,23.11569,77.06624
+madhya_pradesh__raisen,Raisen,Madhya Pradesh,1512201,23.25,78.08333
+madhya_pradesh__betul,Betul,Madhya Pradesh,1789028,21.87962,77.87568
+madhya_pradesh__harda,Harda ,Madhya Pradesh,647837,22.33888,77.09299
+madhya_pradesh__hoshangabad,Hoshangabad,Madhya Pradesh,1409714,22.60015,77.92665
+madhya_pradesh__katni,Katni ,Madhya Pradesh,1467281,23.83396,80.39246
+madhya_pradesh__jabalpur,Jabalpur,Madhya Pradesh,2797385,23.16089,79.94977
+madhya_pradesh__narsimhapur,Narsimhapur,Madhya Pradesh,1239942,,
+madhya_pradesh__dindori,Dindori ,Madhya Pradesh,800078,22.90737,80.88511
+madhya_pradesh__mandla,Mandla,Madhya Pradesh,1197981,22.68537,80.58151
+madhya_pradesh__chhindwara,Chhindwara,Madhya Pradesh,2374514,22.13983,78.80964
+madhya_pradesh__seoni,Seoni,Madhya Pradesh,1566182,22.27588,79.72104
+madhya_pradesh__balaghat,Balaghat,Madhya Pradesh,1932499,21.96667,80.33333
+madhya_pradesh__guna,Guna,Madhya Pradesh,1409906,24.5,77.5
+madhya_pradesh__ashoknagar,Ashoknagar,Madhya Pradesh,959688,24.61325,77.86026
+madhya_pradesh__shahdol,Shahdol,Madhya Pradesh,1210653,23.30023,81.36477
+madhya_pradesh__anuppur,Anuppur,Madhya Pradesh,850856,,
+madhya_pradesh__sidhi,Sidhi,Madhya Pradesh,1279892,24.25,82.0
+madhya_pradesh__singrauli,Singrauli,Madhya Pradesh,1338082,24.19744,82.66615
+madhya_pradesh__jhabua,Jhabua,Madhya Pradesh,1164075,22.88585,74.72513
+madhya_pradesh__alirajpur,Alirajpur,Madhya Pradesh,827873,22.28594,74.3539
+madhya_pradesh__khandwa_east_nimar,Khandwa (East Nimar),Madhya Pradesh,1487744,21.97786,76.56883
+madhya_pradesh__burhanpur,Burhanpur,Madhya Pradesh,860633,21.31188,76.2292
+gujarat__kachchh,Kachchh,Gujarat,2376159,23.58333,70.0
+gujarat__banas_kantha,Banas Kantha,Gujarat,3543740,24.17206,72.43113
+gujarat__patan,Patan  ,Gujarat,1525984,23.77406,71.68373
+gujarat__mahesana,Mahesana,Gujarat,2311080,23.60156,72.3868
+gujarat__sabar_kantha,Sabar Kantha,Gujarat,2757978,24.02949,73.04599
+gujarat__gandhinagar,Gandhinagar,Gujarat,1580516,23.15192,72.61922
+gujarat__ahmadabad,Ahmadabad,Gujarat,8192691,23.02162,72.57971
+gujarat__surendranagar,Surendranagar,Gujarat,1994470,22.75,71.66667
+gujarat__rajkot,Rajkot,Gujarat,4320570,22.30533,70.80284
+gujarat__jamnagar,Jamnagar,Gujarat,2453096,22.47324,70.05521
+gujarat__porbandar,Porbandar ,Gujarat,664853,21.6409,69.611
+gujarat__junagadh,Junagadh,Gujarat,3115126,21.49684,70.4542
+gujarat__amreli,Amreli,Gujarat,1719559,20.86667,70.75
+gujarat__bhavnagar,Bhavnagar,Gujarat,3271029,21.77188,72.14164
+gujarat__anand,Anand  ,Gujarat,2376584,22.5585,72.96256
+gujarat__kheda,Kheda,Gujarat,2611818,22.75,72.83333
+gujarat__panch_mahals,Panch Mahals,Gujarat,2715037,22.77489,73.6204
+gujarat__dohad,Dohad  ,Gujarat,2415583,22.83585,74.25568
+gujarat__vadodara,Vadodara,Gujarat,4730610,22.29731,73.19426
+gujarat__narmada,Narmada,Gujarat,670359,21.86785,73.50256
+gujarat__bharuch,Bharuch,Gujarat,1761383,21.75,73.0
+gujarat__the_dangs,The Dangs,Gujarat,259254,,
+gujarat__navsari,Navsari  ,Gujarat,1510015,20.95241,72.93238
+gujarat__valsad,Valsad,Gujarat,1937019,20.4322,73.14099
+gujarat__surat,Surat,Gujarat,6906132,21.19178,72.95442
+gujarat__tapi,Tapi,Gujarat,916478,21.10604,72.70082
+daman_and_diu__diu,Diu,Daman and Diu,59136,20.71817,70.93238
+daman_and_diu__daman,Daman,Daman and Diu,217101,,
+dadra_and_nagar_haveli__dadra_nagar_haveli,Dadra & Nagar Haveli,Dadra and Nagar Haveli,390326,20.27125,73.00146
+maharashtra__nandurbar,Nandurbar,Maharashtra,1871853,21.5145,74.5407
+maharashtra__dhule,Dhule,Maharashtra,2329020,21.1317,74.4899
+maharashtra__jalgaon,Jalgaon,Maharashtra,4803621,20.84288,75.52612
+maharashtra__buldana,Buldana,Maharashtra,2937032,20.56284,76.4087
+maharashtra__akola,Akola,Maharashtra,2059926,20.76181,77.19212
+maharashtra__washim,Washim,Maharashtra,1359531,20.28742,77.23697
+maharashtra__amravati,Amravati,Maharashtra,3280205,20.95211,77.73332
+maharashtra__wardha,Wardha,Maharashtra,1477198,20.82562,78.61315
+maharashtra__nagpur,Nagpur,Maharashtra,5284734,21.14981,79.08206
+maharashtra__bhandara,Bhandara,Maharashtra,1363135,21.12305,79.79391
+maharashtra__gondiya,Gondiya,Maharashtra,1501878,21.45523,80.19627
+maharashtra__gadchiroli,Gadchiroli,Maharashtra,1218465,19.75907,80.16228
+maharashtra__chandrapur,Chandrapur,Maharashtra,2503277,20.09676,79.50455
+maharashtra__yavatmal,Yavatmal,Maharashtra,3148362,20.3257,78.11691
+maharashtra__nanded,Nanded,Maharashtra,3817184,19.09401,77.48319
+maharashtra__hingoli,Hingoli,Maharashtra,1337028,19.54141,77.17377
+maharashtra__parbhani,Parbhani,Maharashtra,2085114,19.29031,76.6029
+maharashtra__jalna,Jalna,Maharashtra,2224751,19.91883,75.87086
+maharashtra__aurangabad,Aurangabad,Maharashtra,4203287,19.87726,75.33902
+maharashtra__nashik,Nashik,Maharashtra,6935505,20.01125,73.79024
+maharashtra__thane,Thane,Maharashtra,12560237,19.19433,72.97018
+maharashtra__mumbai_suburban,Mumbai Suburban,Maharashtra,10626048,,
+maharashtra__mumbai,Mumbai,Maharashtra,3503885,18.97335,72.8281
+maharashtra__raigarh,Raigarh,Maharashtra,2991477,18.49281,73.13807
+maharashtra__pune,Pune,Maharashtra,10708320,18.52143,73.85445
+maharashtra__ahmadnagar,Ahmadnagar,Maharashtra,5159348,19.16277,74.85802
+maharashtra__bid,Bid,Maharashtra,2935659,,
+maharashtra__latur,Latur,Maharashtra,2787059,18.35159,76.75542
+maharashtra__osmanabad,Osmanabad,Maharashtra,1882393,18.16984,76.11796
+maharashtra__solapur,Solapur,Maharashtra,4903374,17.73094,75.7322
+maharashtra__satara,Satara,Maharashtra,3411138,17.63613,74.29828
+maharashtra__ratnagiri,Ratnagiri,Maharashtra,1834121,17.28261,73.45698
+maharashtra__sindhudurg,Sindhudurg,Maharashtra,964889,16.13572,73.65221
+maharashtra__kolhapur,Kolhapur,Maharashtra,4401703,16.70284,74.24053
+maharashtra__sangli,Sangli,Maharashtra,3204910,17.17269,74.58677
+andhra_pradesh__adilabad,Adilabad,Andhra Pradesh,3113033,19.5,78.5
+andhra_pradesh__nizamabad,Nizamabad,Andhra Pradesh,2897373,18.75,78.25
+andhra_pradesh__karimnagar,Karimnagar,Andhra Pradesh,4288445,18.43481,79.1328
+andhra_pradesh__medak,Medak,Andhra Pradesh,3444693,17.93751,78.21174
+andhra_pradesh__hyderabad,Hyderabad,Andhra Pradesh,4478156,17.36059,78.47406
+andhra_pradesh__rangareddy,Rangareddy,Andhra Pradesh,6015138,17.23463,78.09791
+andhra_pradesh__mahbubnagar,Mahbubnagar,Andhra Pradesh,4602740,16.70791,77.96715
+andhra_pradesh__nalgonda,Nalgonda,Andhra Pradesh,3961996,16.85796,79.21749
+andhra_pradesh__warangal,Warangal,Andhra Pradesh,3988987,17.98455,79.5939
+andhra_pradesh__khammam,Khammam,Andhra Pradesh,3176777,17.5,80.33333
+andhra_pradesh__srikakulam,Srikakulam,Andhra Pradesh,3069737,18.32002,83.91608
+andhra_pradesh__vizianagaram,Vizianagaram,Andhra Pradesh,2662455,18.11208,83.40522
+andhra_pradesh__visakhapatnam,Visakhapatnam,Andhra Pradesh,4872522,17.72225,83.32671
+andhra_pradesh__east_godavari,East Godavari,Andhra Pradesh,5853374,16.99843,81.71561
+andhra_pradesh__west_godavari,West Godavari,Andhra Pradesh,4470937,16.63714,81.5891
+andhra_pradesh__krishna,Krishna,Andhra Pradesh,5130093,16.21399,81.02573
+andhra_pradesh__guntur,Guntur,Andhra Pradesh,5550747,16.29152,80.45416
+andhra_pradesh__prakasam,Prakasam,Andhra Pradesh,3858244,15.65897,79.47164
+andhra_pradesh__sri_potti_sriramulu_nellore,Sri Potti Sriramulu Nellore,Andhra Pradesh,3365504,13.49233,79.20254
+andhra_pradesh__y_s_r,Y.S.R.,Andhra Pradesh,3273418,,
+andhra_pradesh__kurnool,Kurnool,Andhra Pradesh,4603234,15.83093,78.04254
+andhra_pradesh__anantapur,Anantapur,Andhra Pradesh,4634674,14.65462,77.55626
+andhra_pradesh__chittoor,Chittoor,Andhra Pradesh,4740193,13.16171,79.15381
+karnataka__belgaum,Belgaum,Karnataka,5427927,15.85727,74.50693
+karnataka__bagalkot,Bagalkot ,Karnataka,2146059,16.18532,75.69679
+karnataka__bijapur,Bijapur,Karnataka,2472642,16.82002,75.7262
+karnataka__bidar,Bidar,Karnataka,1934318,18.08333,77.33333
+karnataka__raichur,Raichur,Karnataka,2190417,16.08333,77.16667
+karnataka__koppal,Koppal,Karnataka,1578435,15.34841,76.15474
+karnataka__gadag,Gadag,Karnataka,1208957,15.42067,75.62256
+karnataka__dharwad,Dharwad,Karnataka,2097535,15.45405,75.00665
+karnataka__uttara_kannada,Uttara Kannada,Karnataka,1632092,14.72447,74.64224
+karnataka__haveri,Haveri,Karnataka,1814360,14.78748,75.39967
+karnataka__bellary,Bellary,Karnataka,2785240,15.24854,76.83236
+karnataka__chitradurga,Chitradurga,Karnataka,1884528,14.22664,76.40051
+karnataka__davanagere,Davanagere,Karnataka,2209365,14.4675,75.91984
+karnataka__shimoga,Shimoga,Karnataka,1990479,13.93261,75.57498
+karnataka__udupi,Udupi,Karnataka,1337046,13.34192,74.74732
+karnataka__chikmagalur,Chikmagalur,Karnataka,1292302,13.37488,75.68829
+karnataka__tumkur,Tumkur,Karnataka,3042330,13.34008,77.10062
+karnataka__bangalore,Bangalore,Karnataka,10926523,12.9533,77.40365
+karnataka__mandya,Mandya,Karnataka,2050685,12.52389,76.8962
+karnataka__hassan,Hassan,Karnataka,2017357,13.00708,76.09927
+karnataka__dakshina_kannada,Dakshina Kannada,Karnataka,2373068,12.91824,74.99548
+karnataka__kodagu,Kodagu,Karnataka,629728,12.38218,75.66532
+karnataka__mysore,Mysore,Karnataka,3408170,12.30518,76.65536
+karnataka__chamarajanagar,Chamarajanagar,Karnataka,1159241,12.74584,76.83983
+karnataka__gulbarga,Gulbarga,Karnataka,2914397,17.16667,77.08333
+karnataka__yadgir,Yadgir,Karnataka,1333537,16.75635,77.13632
+karnataka__kolar,Kolar,Karnataka,1744783,13.13672,78.13372
+karnataka__chikkaballapura,Chikkaballapura,Karnataka,1425333,13.56895,77.5642
+karnataka__bangalore_rural,Bangalore Rural,Karnataka,1125322,,
+karnataka__ramanagara,Ramanagara,Karnataka,1229474,12.72528,77.28048
+goa__north_goa,North Goa,Goa,928954,15.60444,74.00172
+goa__south_goa,South Goa,Goa,727413,15.21961,74.11528
+lakshadweep__lakshadweep,Lakshadweep,Lakshadweep,73217,10.81325,73.68046
+kerala__kasaragod,Kasaragod,Kerala,1484694,12.50356,74.9907
+kerala__kannur,Kannur,Kerala,2865198,11.87638,75.3738
+kerala__wayanad,Wayanad,Kerala,928286,11.71235,76.12568
+kerala__kozhikode,Kozhikode,Kerala,3504887,11.24506,75.77547
+kerala__malappuram,Malappuram,Kerala,4670756,11.0901,76.13096
+kerala__palakkad,Palakkad,Kerala,3191045,10.7879,76.47409
+kerala__thrissur,Thrissur,Kerala,3544528,10.52563,76.21325
+kerala__ernakulam,Ernakulam,Kerala,3727578,9.98408,76.27415
+kerala__idukki,Idukki ,Kerala,1259384,9.84979,76.97979
+kerala__kottayam,Kottayam,Kerala,2242359,9.62874,76.64553
+kerala__alappuzha,Alappuzha,Kerala,2416381,9.50067,76.41241
+kerala__pathanamthitta,Pathanamthitta,Kerala,1359817,9.27808,76.97374
+kerala__kollam,Kollam,Kerala,2992811,8.88795,76.5955
+kerala__thiruvananthapuram,Thiruvananthapuram,Kerala,3749200,8.48823,76.94755
+tamil_nadu__thiruvallur,Thiruvallur,Tamil Nadu,4233747,13.1331,79.92589
+tamil_nadu__chennai,Chennai,Tamil Nadu,5276969,13.0827,80.2707
+tamil_nadu__kancheepuram,Kancheepuram,Tamil Nadu,4540535,12.87961,79.70428
+tamil_nadu__vellore,Vellore,Tamil Nadu,4470216,12.79481,79.00064
+tamil_nadu__tiruvannamalai,Tiruvannamalai,Tamil Nadu,2799186,11.77932,78.82843
+tamil_nadu__viluppuram,Viluppuram,Tamil Nadu,3928000,11.93867,79.4884
+tamil_nadu__salem,Salem,Tamil Nadu,3954327,11.06005,77.06796
+tamil_nadu__namakkal,Namakkal   ,Tamil Nadu,1960780,11.28422,78.16615
+tamil_nadu__erode,Erode,Tamil Nadu,2557148,11.3692,77.67663
+tamil_nadu__the_nilgiris,The Nilgiris,Tamil Nadu,835135,11.4,76.7
+tamil_nadu__dindigul,Dindigul,Tamil Nadu,2452705,10.33033,78.0674
+tamil_nadu__karur,Karur ,Tamil Nadu,1208870,10.93015,78.08485
+tamil_nadu__tiruchirappalli,Tiruchirappalli,Tamil Nadu,3091514,10.81872,78.68279
+tamil_nadu__perambalur,Perambalur  ,Tamil Nadu,641884,11.22877,78.81826
+tamil_nadu__ariyalur,Ariyalur  ,Tamil Nadu,857280,11.07604,79.11746
+tamil_nadu__cuddalore,Cuddalore,Tamil Nadu,2959354,11.75643,79.76346
+tamil_nadu__nagapattinam,Nagapattinam  ,Tamil Nadu,1835689,10.80563,79.82466
+tamil_nadu__thiruvarur,Thiruvarur,Tamil Nadu,1435751,10.75259,79.62773
+tamil_nadu__thanjavur,Thanjavur,Tamil Nadu,2732201,10.78603,79.13815
+tamil_nadu__pudukkottai,Pudukkottai,Tamil Nadu,1837841,10.42959,78.82481
+tamil_nadu__sivaganga,Sivaganga,Tamil Nadu,1520723,9.85123,78.53047
+tamil_nadu__madurai,Madurai,Tamil Nadu,3450330,9.92612,78.1141
+tamil_nadu__theni,Theni  ,Tamil Nadu,1414880,9.96966,77.4742
+tamil_nadu__virudhunagar,Virudhunagar,Tamil Nadu,2205720,9.51784,77.87519
+tamil_nadu__ramanathapuram,Ramanathapuram,Tamil Nadu,1537012,9.38955,78.85907
+tamil_nadu__thoothukkudi,Thoothukkudi,Tamil Nadu,1987552,8.80526,78.14527
+tamil_nadu__tirunelveli,Tirunelveli ,Tamil Nadu,3494598,8.72843,77.71129
+tamil_nadu__kanniyakumari,Kanniyakumari,Tamil Nadu,2124053,8.07925,77.54993
+tamil_nadu__dharmapuri,Dharmapuri,Tamil Nadu,1711216,12.0968,78.19304
+tamil_nadu__krishnagiri,Krishnagiri,Tamil Nadu,2134767,12.51888,78.22065
+tamil_nadu__coimbatore,Coimbatore,Tamil Nadu,3927060,11.06787,77.1079
+tamil_nadu__tiruppur,Tiruppur,Tamil Nadu,2815286,11.10178,77.34519
+puducherry__yanam,Yanam,Puducherry,63170,,
+puducherry__puducherry,Puducherry,Puducherry,1079176,11.93406,79.83064
+puducherry__mahe,Mahe,Puducherry,47487,11.7022,75.53647
+puducherry__karaikal,Karaikal,Puducherry,227378,10.91571,79.83758
+andaman_and_nicobar_islands__nicobars,Nicobars,Andaman and Nicobar Islands,41838,,
+andaman_and_nicobar_islands__north_middle_andaman,North  & Middle Andaman,Andaman and Nicobar Islands,119919,12.61124,92.83165
+andaman_and_nicobar_islands__south_andaman,South Andaman,Andaman and Nicobar Islands,270441,,
