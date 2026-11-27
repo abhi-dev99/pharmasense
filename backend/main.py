@@ -1,84 +1,51 @@
-from contextlib import asynccontextmanager
-from fastapi import FastAPI
-import structlog
-import asyncio
+"""Pharmasense API (FastAPI). Also serves the exported frontend when a ``frontend_dist`` folder is packaged beside it."""
+from __future__ import annotations
 
-from backend.ml.loader import registry
-from backend.db.client import get_db
-from backend.cache.client import RedisClient
-from backend.kafka.consumers.runner import kafka_runner
-from backend.data.scheduler import start as start_scheduler, shutdown as shutdown_scheduler
+import logging
+from pathlib import Path
 
-from backend.api.risk import risk_router
-from backend.api.forecast import forecast_router
-from backend.api.brief import brief_router
-from backend.api.simulate import simulate_router
-from backend.api.orders import orders_router
-from backend.api.admin import admin_router
-from backend.api.signals import signals_router
-from backend.api.hospitals import hospitals_router
+from fastapi import FastAPI, Request
+from fastapi.staticfiles import StaticFiles
 
-log = structlog.get_logger()
+from backend.api import auth, data, orders, whatsapp
+from backend.config import get_settings
+from backend.db import db
+from backend.forecasting.model import load_artifact
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # STARTUP
-    log.info("pharmasense.startup.begin")
-    
-    # registry.load_all()           # ML models - Commented out for instant UI development boot
-    
-    # Initialize connections
-    # We will wrap in try/except so local tests without Redis/Supabase don't hard crash the boot
-    # try:
-    #     await RedisClient.connect()
-    # except Exception as e:
-    #     log.warning("startup.redis.failed", error=str(e))
-        
-    try:
-        db = get_db()
-        db.connect()
-        # db.verify() # Supabase verification sometimes slow, skipping to keep boot fast
-    except Exception as e:
-        log.warning("startup.db.failed", error=str(e))
-        
-    # Start background processes
-    # kafka_runner.start()
-    # start_scheduler()
-    
-    log.info("pharmasense.startup.complete", models=registry.health_map)
-    
-    yield  # app is running
-    
-    # SHUTDOWN
-    log.info("pharmasense.shutdown.begin")
-    try:
-        await kafka_runner.stop()
-        shutdown_scheduler()
-        await RedisClient.disconnect()
-        get_db().disconnect()
-    except:
-        pass
-    log.info("pharmasense.shutdown.complete")
+logging.basicConfig(level=get_settings().log_level, format="%(levelname)s %(name)s %(message)s")
 
-app = FastAPI(
-    title="Pharmasense ML Service",
-    version="1.0.0",
-    lifespan=lifespan,
-)
+app = FastAPI(title="Pharmasense", version="2.0.0", docs_url=None if get_settings().is_production else "/docs", redoc_url=None)
 
-# Include routers
-app.include_router(risk_router,      prefix="/api/v1")
-app.include_router(forecast_router,  prefix="/api/v1")
-app.include_router(brief_router,     prefix="/api/v1")
-app.include_router(signals_router,   prefix="/api/v1")
-app.include_router(simulate_router,  prefix="/api/v1")
-app.include_router(orders_router,    prefix="/api/v1")
-app.include_router(admin_router,     prefix="/api/v1")
-app.include_router(hospitals_router, prefix="/api/v1")
+for r in (auth.router, data.router, orders.router, whatsapp.router):
+    app.include_router(r, prefix="/api/v1")
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    resp = await call_next(request)
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if request.url.path.startswith("/api/"):
+        resp.headers.setdefault("Cache-Control", "no-store")
+    return resp
+
 
 @app.get("/health")
-async def health_check():
-    return {
-        "status": "ok",
-        "models": registry.health_map
-    }
+def health():
+    s = get_settings()
+    state = "unconfigured"
+    if db.configured:
+        try:
+            db.fetch_one("SELECT 1 AS ok")
+            state = "up"
+        except Exception:
+            state = "down"
+    art = load_artifact()
+    return {"status": "ok" if state in ("up", "unconfigured") else "degraded", "db": state, "whatsapp_provider": s.whatsapp_provider,
+            "models": {"malaria": art["version"] if art else None}}
+
+
+_dist = Path(__file__).with_name("frontend_dist")
+if _dist.is_dir():
+    app.mount("/", StaticFiles(directory=_dist, html=True), name="frontend")

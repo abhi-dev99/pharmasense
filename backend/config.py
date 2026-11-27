@@ -1,53 +1,97 @@
+"""
+Application settings.
+
+Everything is optional with safe defaults so the app imports (and tests run) with no
+environment at all. Missing *capabilities* are reported at the point of use
+(e.g. WhatsApp send -> ``not_configured``), never as an import-time crash.
+
+On AWS, secrets live in ONE Secrets Manager secret (``APP_SECRET_ARN``) whose JSON keys
+override the matching settings at cold start; non-secret config comes from Lambda env vars.
+"""
+from __future__ import annotations
+
+import json
+import logging
 import os
+from functools import lru_cache
+
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing import Optional
+
+log = logging.getLogger("pharmasense.config")
+
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=os.path.join(os.path.dirname(os.path.dirname(__file__)), '.env'), extra='ignore')
-    
-    # Supabase
-    supabase_url_a: str = ''
-    supabase_service_role_key_a: str = ''
-    supabase_db_url_a: str = ''
-    
-    supabase_url_b: str = ''
-    supabase_service_role_key_b: str = ''
-    
-    # Redis
-    redis_url: str = 'redis://localhost:6379'
-    redis_max_connections: int = 20
-    
-    # Kafka
-    kafka_bootstrap_servers: str = 'localhost:9092'
-    kafka_api_key: Optional[str] = ''
-    kafka_api_secret: Optional[str] = ''
-    kafka_outbreak_topic: str = 'outbreak_events'
-    kafka_consumer_group_po: str = 'pharmasense-po-generator'
-    kafka_consumer_group_wa: str = 'pharmasense-whatsapp-notifier'
-    
-    # Model paths
-    stgnn_model_path: str = 'ml/artifacts/stgnn_best.pt'
-    gwn_model_path: str   = 'ml/artifacts/graphwavenet_best.pt'
-    tft_model_path: str   = 'ml/artifacts/tft_best.ckpt'
-    nbeats_model_path: str = 'ml/artifacts/nbeats_ncd_latest.pt'
-    prophet_model_path: str = 'ml/artifacts/prophet_models.pkl'
-    anomaly_model_path: str = 'ml/artifacts/anomaly_detector.pkl'
-    lgbm_model_path: str = 'ml/artifacts/lgbm_demand.pkl'
-    district_index_path: str = 'ml/data/district_index.json'
-    icmr_rules_path: str = 'data/icmr_rules.json'
-    disease_drug_map_path: str = 'data/seed/disease_drug_map.csv'
-    
-    # External APIs
-    openweather_api_key: str
-    twilio_account_sid: str
-    twilio_auth_token: str
-    twilio_whatsapp_from: str
-    
-    # Gateway
-    supabase_jwt_secret_a: str
-    
-    # App
-    app_env: str = 'development'
-    log_level: str = 'INFO'
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", case_sensitive=False)
 
-settings = Settings()
+    app_env: str = "development"                 # development | production
+    log_level: str = "INFO"
+    cors_origins: str = ""                       # comma separated; empty = same-origin only
+
+    # --- database: Aurora Data API (AWS) or a plain Postgres URL (local/dev/tests) ---
+    db_cluster_arn: str = ""
+    db_secret_arn: str = ""
+    db_name: str = "pharmasense"
+    database_url: str = ""
+
+    # --- auth ---
+    jwt_secret: str = ""
+    jwt_ttl_minutes: int = 12 * 60
+    demo_password: str = ""                      # only used when seeding demo accounts
+
+    # --- WhatsApp: ONE switch ---------------------------------------------------------
+    #   pharmasense : Pharmasense's own Meta Cloud API number/app (default on AWS)
+    #   munim       : delegate to Munim's WhatsApp Lambda (see docs/whatsapp.md)
+    #   mock        : log only, never touches the network (tests / offline demo)
+    whatsapp_provider: str = "mock"
+    whatsapp_allowed_numbers: str = ""           # comma separated E.164 digits; send ONLY to these
+    meta_api_version: str = "v21.0"
+    meta_phone_number_id: str = ""
+    meta_whatsapp_token: str = ""
+    meta_app_secret: str = ""
+    meta_verify_token: str = ""
+    relay_shared_secret: str = ""                # HMAC secret for POST /whatsapp/relay
+    munim_function_name: str = "munim-meta-webhook"
+    munim_region: str = "ap-south-1"
+
+    # --- briefs (LLM) ---
+    brief_llm: str = "template"                  # bedrock | gemini | template
+    bedrock_model_id: str = "amazon.nova-micro-v1:0"
+    bedrock_region: str = "ap-south-1"
+    google_gemini_api_key: str = ""
+
+    # --- secrets bootstrap ---
+    app_secret_arn: str = ""
+
+    @property
+    def allowed_numbers(self) -> set[str]:
+        return {"".join(c for c in n if c.isdigit()) for n in self.whatsapp_allowed_numbers.split(",") if n.strip()}
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env.lower() == "production"
+
+
+def _load_app_secret(s: Settings) -> Settings:
+    """Overlay keys from the Secrets Manager secret onto settings (AWS only)."""
+    if not s.app_secret_arn:
+        return s
+    try:
+        import boto3  # provided by the Lambda runtime
+
+        raw = boto3.client("secretsmanager").get_secret_value(SecretId=s.app_secret_arn)["SecretString"]
+        overrides = {k.lower(): v for k, v in json.loads(raw).items() if v not in (None, "")}
+        known = {k: v for k, v in overrides.items() if k in Settings.model_fields}
+        return s.model_copy(update=known)
+    except Exception as exc:  # never crash the app because a secret could not be read
+        log.error("could not load app secret: %s", exc)
+        return s
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return _load_app_secret(Settings())
+
+
+def reset_settings_cache() -> None:  # used by tests
+    get_settings.cache_clear()
