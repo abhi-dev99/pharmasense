@@ -39,9 +39,11 @@ def run_task(event: dict) -> dict:
     if task == "selftest":
         from backend.db import db
         from backend.forecasting.model import load_artifact
+        from backend.whatsapp import effective_provider_name
 
         s = get_settings()
-        checks = {"db": False, "model": load_artifact() is not None, "jwt_secret": bool(s.jwt_secret), "whatsapp_provider": s.whatsapp_provider,
+        checks = {"db": False, "model": load_artifact() is not None, "jwt_secret": bool(s.jwt_secret),
+                  "whatsapp_provider": effective_provider_name(s), "whatsapp_setting": s.whatsapp_provider,
                   "meta_configured": bool(s.meta_phone_number_id and s.meta_whatsapp_token and s.meta_app_secret),
                   "allowed_numbers": len(s.allowed_numbers)}
         try:

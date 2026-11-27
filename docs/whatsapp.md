@@ -8,6 +8,7 @@ Pharmasense sends purchase-order alerts to a pharmacist's WhatsApp and lets them
 | `mock` (default) | Logs the message, never touches the network. Tests, local dev, offline demos. | nothing |
 | `pharmasense` | Pharmasense's **own** Meta WhatsApp Cloud API app + number. Meta calls `POST /api/v1/whatsapp/webhook`. | a Meta app (free test number is enough) |
 | `munim` | Delegates to **Munim's** WhatsApp Lambda (`munim-meta-webhook`). Replies are forwarded to `POST /api/v1/whatsapp/relay`. | Munim to expose the contract below (see "Status") |
+| `wassap` | **Follows the router's flip switch** at `wassap.munim.online` (reads the SSM parameter it flips: `munim` or `pharmasense`; anything else → `mock`). | the router stack, see [`wassap.md`](wassap.md) |
 
 On AWS the switch is the stack parameter `WhatsAppProvider`; locally it is the `WHATSAPP_PROVIDER` environment variable.
 Nothing else in the code changes: orders, approvals and the dashboard only see the provider-agnostic types in `backend/whatsapp/base.py`.

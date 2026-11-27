@@ -1,0 +1,121 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  wassap router - one public WhatsApp front door (Meta webhook) with a flip switch between Munim and Pharmasense.
+  A single small Lambda behind an HTTP API on a custom domain. It forwards over public HTTPS: no IAM access into either product.
+
+Parameters:
+  ArtifactBucket: {Type: String}
+  ArtifactKey:    {Type: String, Default: builds/wassap-router.zip}
+  DomainName:     {Type: String, Default: wassap.munim.online}
+  CertificateArn: {Type: String, Description: "ACM certificate (same region) that covers DomainName"}
+  MunimWebhookUrl:
+    Type: String
+    Description: "Munim's PUBLIC Meta webhook (its API Gateway URL, ending /webhook). Not modified, only called."
+  PharmasenseWebhookUrl:
+    Type: String
+    Description: "Pharmasense's Meta webhook, ending /api/v1/whatsapp/webhook"
+  GoogleClientId:
+    Type: String
+    Default: ""
+    Description: "OAuth 2.0 Web client ID (public, ends .apps.googleusercontent.com). Empty = the switch is read-only."
+  AdminEmails:
+    Type: String
+    Default: ""
+    Description: "Comma-separated Google accounts allowed to flip the switch. Empty = nobody can."
+  ModeParameter: {Type: String, Default: /wassap/mode, Description: "SSM parameter holding the mode (munim | pharmasense). Created on first read, default munim."}
+
+Resources:
+  RouterRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: "sts:AssumeRole"}]
+      ManagedPolicyArns: ["arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"]
+      Policies:
+        - PolicyName: wassap-router
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [ssm:GetParameter, ssm:PutParameter]
+                Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${ModeParameter}*"
+
+  RouterLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}"
+      RetentionInDays: 30
+
+  RouterFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: RouterLogs
+    Properties:
+      FunctionName: !Ref AWS::StackName
+      Description: WhatsApp front door + flip switch
+      Runtime: python3.13
+      Handler: router.handler
+      MemorySize: 256
+      Timeout: 29
+      Role: !GetAtt RouterRole.Arn
+      Code: {S3Bucket: !Ref ArtifactBucket, S3Key: !Ref ArtifactKey}
+      Environment:
+        Variables:
+          MODE_PARAM: !Ref ModeParameter
+          CHANGED_PARAM: !Sub "${ModeParameter}_changed"
+          GOOGLE_CLIENT_ID: !Ref GoogleClientId
+          ADMIN_EMAILS: !Ref AdminEmails
+          MUNIM_WEBHOOK_URL: !Ref MunimWebhookUrl
+          PHARMASENSE_WEBHOOK_URL: !Ref PharmasenseWebhookUrl
+          PUBLIC_HOST: !Ref DomainName
+          FORWARD_TIMEOUT: "20"
+
+  HttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties: {Name: !Sub "${AWS::StackName}-api", ProtocolType: HTTP}
+
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt RouterFunction.Arn
+      PayloadFormatVersion: "2.0"
+      TimeoutInMillis: 29000
+
+  DefaultRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties: {ApiId: !Ref HttpApi, RouteKey: "$default", Target: !Sub "integrations/${Integration}"}
+
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref HttpApi
+      StageName: "$default"
+      AutoDeploy: true
+      DefaultRouteSettings: {ThrottlingBurstLimit: 50, ThrottlingRateLimit: 25}
+
+  InvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref RouterFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*"
+
+  CustomDomain:
+    Type: AWS::ApiGatewayV2::DomainName
+    Properties:
+      DomainName: !Ref DomainName
+      DomainNameConfigurations: [{CertificateArn: !Ref CertificateArn, EndpointType: REGIONAL, SecurityPolicy: TLS_1_2}]
+
+  Mapping:
+    Type: AWS::ApiGatewayV2::ApiMapping
+    DependsOn: [CustomDomain, Stage]
+    Properties: {ApiId: !Ref HttpApi, DomainName: !Ref DomainName, Stage: "$default"}
+
+Outputs:
+  DnsTarget:    {Description: "Point a CNAME for DomainName at this", Value: !GetAtt CustomDomain.RegionalDomainName}
+  WebhookUrl:   {Description: "Register this in Meta (WhatsApp -> Configuration -> Webhook)", Value: !Sub "https://${DomainName}/webhook"}
+  ControlPage:  {Value: !Sub "https://${DomainName}/"}
+  FunctionName: {Value: !Ref RouterFunction}

@@ -15,7 +15,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 
 from backend.config import get_settings
 from backend.services.approvals import process_inbound
-from backend.whatsapp import InboundMessage, meta_cloud
+from backend.whatsapp import InboundMessage, effective_provider_name, meta_cloud
 from backend.whatsapp.base import digits
 
 log = logging.getLogger("pharmasense.whatsapp.api")
@@ -23,8 +23,8 @@ router = APIRouter(prefix="/whatsapp", tags=["whatsapp"])
 
 
 def _require_own_webhook() -> None:
-    if get_settings().whatsapp_provider != "pharmasense":
-        raise HTTPException(404, "This deployment does not own the Meta webhook (WHATSAPP_PROVIDER is not 'pharmasense')")
+    if effective_provider_name() != "pharmasense":
+        raise HTTPException(404, "This deployment does not own the Meta webhook right now (the WhatsApp provider in force is not 'pharmasense')")
 
 
 @router.get("/webhook")

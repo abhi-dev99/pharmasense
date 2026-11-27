@@ -13,10 +13,14 @@ Parameters:
   WhatsAppProvider:
     Type: String
     Default: mock
-    AllowedValues: [mock, pharmasense, munim]
-    Description: "THE SWITCH. mock = log only; pharmasense = own Meta app; munim = Munim's Lambda (also grants invoke permission on it)"
+    AllowedValues: [mock, pharmasense, munim, wassap]
+    Description: "THE SWITCH. mock = log only; pharmasense = own Meta app; munim = Munim's Lambda (also grants invoke permission on it); wassap = follow the wassap router's flip switch (SSM parameter below)"
   WhatsAppAllowedNumbers: {Type: String, Default: "", Description: "Comma-separated digits. Real providers send ONLY to these; empty = nothing is sent"}
   MunimFunctionName: {Type: String, Default: munim-meta-webhook}
+  WassapModeParameter: {Type: String, Default: /wassap/mode, Description: "SSM parameter the wassap router flips (munim | pharmasense). Read only when WhatsAppProvider = wassap."}
+
+  DomainName:     {Type: String, Default: "", Description: "Optional custom domain for the app, e.g. pharma.munim.online. Needs CertificateArn. DNS is yours to point (see the DnsTarget output)."}
+  CertificateArn: {Type: String, Default: "", Description: "ACM certificate in THIS region that covers DomainName"}
 
   DemoPassword:      {Type: String, NoEcho: true, MinLength: 10, Description: "Shared password of the demo accounts"}
   JwtSecret:         {Type: String, NoEcho: true, MinLength: 32}
@@ -29,7 +33,9 @@ Parameters:
   ScheduleState: {Type: String, Default: DISABLED, AllowedValues: [ENABLED, DISABLED], Description: "Daily 06:00 IST batch that drafts POs for HIGH-urgency items"}
 
 Conditions:
-  UsesMunim: !Equals [!Ref WhatsAppProvider, munim]
+  UsesMunim: !Or [!Equals [!Ref WhatsAppProvider, munim], !Equals [!Ref WhatsAppProvider, wassap]]     # wassap may route to Munim at any time
+  FollowsWassap: !Equals [!Ref WhatsAppProvider, wassap]
+  HasDomain: !And [!Not [!Equals [!Ref DomainName, ""]], !Not [!Equals [!Ref CertificateArn, ""]]]
 
 Resources:
   # ------------------------------------------------------------------ database
@@ -116,6 +122,12 @@ Resources:
                   Action: lambda:InvokeFunction
                   Resource: !Sub "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${MunimFunctionName}"
                 - !Ref AWS::NoValue
+              - !If
+                - FollowsWassap
+                - Effect: Allow
+                  Action: ssm:GetParameter
+                  Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${WassapModeParameter}"
+                - !Ref AWS::NoValue
 
   ApiLogGroup:
     Type: AWS::Logs::LogGroup
@@ -147,6 +159,7 @@ Resources:
           WHATSAPP_ALLOWED_NUMBERS: !Ref WhatsAppAllowedNumbers
           MUNIM_FUNCTION_NAME: !Ref MunimFunctionName
           MUNIM_REGION: !Ref AWS::Region
+          WASSAP_MODE_PARAM: !Ref WassapModeParameter
           BRIEF_LLM: !Ref BriefLlm
           BEDROCK_REGION: !Ref AWS::Region
 
@@ -171,6 +184,60 @@ Resources:
       Action: lambda:InvokeFunction
       Principal: "*"
       InvokedViaFunctionUrl: true
+
+  # ------------------------------------------------------------------ optional custom domain (e.g. pharma.munim.online)
+  # An HTTP API in front of the same Lambda so the app can live on your own HTTPS domain. The Function URL keeps working.
+  # API Gateway answers after at most 30 s: the first request after the database auto-paused (~15 s) still fits.
+  HttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Condition: HasDomain
+    Properties: {Name: !Sub "${AWS::StackName}-domain", ProtocolType: HTTP}
+
+  HttpIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Condition: HasDomain
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt ApiFunction.Arn
+      PayloadFormatVersion: "2.0"
+      TimeoutInMillis: 30000
+
+  HttpRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Condition: HasDomain
+    Properties: {ApiId: !Ref HttpApi, RouteKey: "$default", Target: !Sub "integrations/${HttpIntegration}"}
+
+  HttpStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Condition: HasDomain
+    Properties:
+      ApiId: !Ref HttpApi
+      StageName: "$default"
+      AutoDeploy: true
+      DefaultRouteSettings: {ThrottlingBurstLimit: 100, ThrottlingRateLimit: 50}
+
+  HttpInvokePermission:
+    Type: AWS::Lambda::Permission
+    Condition: HasDomain
+    Properties:
+      FunctionName: !Ref ApiFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*"
+
+  CustomDomain:
+    Type: AWS::ApiGatewayV2::DomainName
+    Condition: HasDomain
+    Properties:
+      DomainName: !Ref DomainName
+      DomainNameConfigurations: [{CertificateArn: !Ref CertificateArn, EndpointType: REGIONAL, SecurityPolicy: TLS_1_2}]
+
+  CustomDomainMapping:
+    Type: AWS::ApiGatewayV2::ApiMapping
+    Condition: HasDomain
+    DependsOn: [CustomDomain, HttpStage]
+    Properties: {ApiId: !Ref HttpApi, DomainName: !Ref DomainName, Stage: "$default"}
 
   # ------------------------------------------------------------------ daily batch (off by default)
   SchedulerRole:
@@ -202,6 +269,8 @@ Outputs:
   AppUrl:       {Description: "Open this: the web app + API", Value: !GetAtt ApiUrl.FunctionUrl}
   WebhookUrl:   {Description: "Callback URL for Meta (WHATSAPP_PROVIDER=pharmasense)", Value: !Sub "${ApiUrl.FunctionUrl}api/v1/whatsapp/webhook"}
   RelayUrl:     {Description: "Where Munim forwards replies (WHATSAPP_PROVIDER=munim)", Value: !Sub "${ApiUrl.FunctionUrl}api/v1/whatsapp/relay"}
+  DomainUrl:    {Condition: HasDomain, Description: "The app on your own domain", Value: !Sub "https://${DomainName}/"}
+  DomainDnsTarget: {Condition: HasDomain, Description: "Create a CNAME for DomainName pointing at this", Value: !GetAtt CustomDomain.RegionalDomainName}
   FunctionName: {Value: !Ref ApiFunction}
   AppSecretArn: {Value: !Ref AppSecret}
   DbClusterArn: {Value: !Sub "arn:${AWS::Partition}:rds:${AWS::Region}:${AWS::AccountId}:cluster:${DbCluster}"}

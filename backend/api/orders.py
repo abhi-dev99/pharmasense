@@ -7,8 +7,8 @@ from pydantic import BaseModel, Field
 
 from backend import repo
 from backend.api.deps import current_user, hospital_scope
-from backend.config import get_settings
 from backend.services import orders as svc
+from backend.whatsapp import effective_provider_name
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -43,7 +43,7 @@ def create(req: CreateOrder, user: dict = Depends(current_user)):
     if req.mode == "oversight":
         if not req.phone_number:
             raise HTTPException(400, "A WhatsApp number is required for oversight mode")
-        if get_settings().whatsapp_provider != "mock" and not svc.phone_allowed(req.phone_number):
+        if effective_provider_name() != "mock" and not svc.phone_allowed(req.phone_number):
             raise HTTPException(400, "This number is not on the WhatsApp allow-list for this deployment")
     order = svc.create_order(hospital_id=req.hospital_id, drug_id=req.drug_id, drug_name=drug["name"], quantity=req.quantity,
                              unit_cost_inr=drug["price_inr"], reason=req.reason, mode=req.mode, phone_number=req.phone_number,

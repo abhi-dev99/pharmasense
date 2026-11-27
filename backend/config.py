@@ -43,7 +43,9 @@ class Settings(BaseSettings):
     #   pharmasense : Pharmasense's own Meta Cloud API number/app (default on AWS)
     #   munim       : delegate to Munim's WhatsApp Lambda (see docs/whatsapp.md)
     #   mock        : log only, never touches the network (tests / offline demo)
+    #   wassap      : follow the wassap router's switch (SSM parameter below): munim | pharmasense; anything else -> mock
     whatsapp_provider: str = "mock"
+    wassap_mode_param: str = ""                  # SSM parameter the router flips, e.g. /wassap/mode (used when provider = wassap)
     whatsapp_allowed_numbers: str = ""           # comma separated E.164 digits; send ONLY to these
     meta_api_version: str = "v21.0"
     meta_phone_number_id: str = ""

@@ -1,6 +1,6 @@
 """
-The three interchangeable providers + the factory. Flip ``WHATSAPP_PROVIDER`` (pharmasense | munim | mock);
-no other code changes.
+The three interchangeable providers + the factory. Flip ``WHATSAPP_PROVIDER`` (pharmasense | munim | mock | wassap);
+no other code changes. ``wassap`` follows the router's switch (see ``switch.py``), so one flip moves everything.
 
   pharmasense  Pharmasense's OWN Meta Cloud API number/app. Inbound arrives at POST /api/v1/whatsapp/webhook.
   munim        Delegates to Munim's WhatsApp Lambda (the account's shared implementation). Outbound is a direct
@@ -19,7 +19,7 @@ import uuid
 
 from backend.config import Settings, get_settings
 
-from . import meta_cloud
+from . import meta_cloud, switch
 from .base import SendResult, WhatsAppProvider, digits
 
 log = logging.getLogger("pharmasense.whatsapp")
@@ -106,16 +106,29 @@ class MockProvider:
 _mock = MockProvider()
 
 
-def get_provider(settings: Settings | None = None) -> WhatsAppProvider:
+CHOICES = ("pharmasense", "munim", "mock", "wassap")
+
+
+def effective_provider_name(settings: Settings | None = None) -> str:
+    """The provider actually in force right now: the configured one, or - for ``wassap`` - the router's current mode
+    (``mock`` when that cannot be determined, so a broken switch never sends anything)."""
     s = settings or get_settings()
     choice = (s.whatsapp_provider or "mock").lower()
+    if choice == "wassap":
+        return switch.read_mode(s.wassap_mode_param) or "mock"
+    return choice
+
+
+def get_provider(settings: Settings | None = None) -> WhatsAppProvider:
+    s = settings or get_settings()
+    choice = effective_provider_name(s)
     if choice == "pharmasense":
         return PharmasenseProvider(s)
     if choice == "munim":
         return MunimProvider(s)
     if choice == "mock":
         return _mock
-    raise ValueError(f"unknown WHATSAPP_PROVIDER {choice!r} (expected pharmasense | munim | mock)")
+    raise ValueError(f"unknown WHATSAPP_PROVIDER {choice!r} (expected {' | '.join(CHOICES)})")
 
 
 def mock_provider() -> MockProvider:

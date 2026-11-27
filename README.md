@@ -28,7 +28,8 @@ flowchart LR
 | Forecaster training + held-out evaluation | `ml/regression/train.py` → `backend/forecasting/artifacts/` |
 | **Course notebook** (EDA, cleaning, regression, evaluation, mapped to the syllabus) | `ml/notebooks/08_dsc_eda_and_regression.ipynb`, figures in `docs/figures/` |
 | API (FastAPI) + web UI (Next.js, exported static) | `backend/`, `frontend/` |
-| **WhatsApp: one switch** (`pharmasense` / `munim` / `mock`) | `backend/whatsapp/`, [`docs/whatsapp.md`](docs/whatsapp.md) |
+| **WhatsApp: one switch** (`pharmasense` / `munim` / `mock` / `wassap`) | `backend/whatsapp/`, [`docs/whatsapp.md`](docs/whatsapp.md) |
+| **wassap router**: one Meta webhook, flip Munim ⇄ Pharmasense, Google sign-in | `aws/wassap/`, [`docs/wassap.md`](docs/wassap.md) |
 | AWS infrastructure (one CloudFormation stack) | `aws/`, [`aws/README.md`](aws/README.md) |
 
 ## The model, measured
@@ -82,6 +83,7 @@ and Secrets Manager: a few dollars a month idle.
 WHATSAPP_PROVIDER = mock         log only (default)
                   = pharmasense  Pharmasense's own Meta WhatsApp Cloud API app
                   = munim        Munim's WhatsApp Lambda (adapter ready; needs the small hook described in docs/whatsapp.md)
+                  = wassap       follow the wassap.munim.online router's flip switch (docs/wassap.md)
 ```
 
 Real providers send only to an allow-list, verify every inbound signature (failing closed), and a reply can only act on an alert that was sent to that same number.

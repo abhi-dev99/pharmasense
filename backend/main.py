@@ -11,6 +11,7 @@ from backend.api import auth, data, orders, whatsapp
 from backend.config import get_settings
 from backend.db import db
 from backend.forecasting.model import load_artifact
+from backend.whatsapp import effective_provider_name
 
 logging.basicConfig(level=get_settings().log_level, format="%(levelname)s %(name)s %(message)s")
 
@@ -42,7 +43,8 @@ def health():
         except Exception:
             state = "down"
     art = load_artifact()
-    return {"status": "ok" if state in ("up", "unconfigured") else "degraded", "db": state, "whatsapp_provider": s.whatsapp_provider,
+    return {"status": "ok" if state in ("up", "unconfigured") else "degraded", "db": state,
+            "whatsapp_provider": effective_provider_name(s), "whatsapp_setting": s.whatsapp_provider,     # what is live / what is configured
             "models": {"malaria": art["version"] if art else None}}
 
 

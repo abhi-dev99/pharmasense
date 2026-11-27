@@ -65,6 +65,19 @@ aws cloudformation describe-stacks --stack-name pharmasense --query 'Stacks[0].O
 
 Open **AppUrl**, sign in as e.g. `godda@pharmasense.in` with the demo password. (`rajivgandhi@…` is a quiet district; `godda@`, `budaun@`, `chaibasa@` are in real malaria hotspots.)
 
+## Your own domain (optional): pharma.munim.online
+
+1. Request an ACM certificate **in the same region** (DNS validation) and add the validation CNAME(s) at your DNS host.
+2. Update the stack with `DomainName=pharma.munim.online` and `CertificateArn=<arn>`: it adds an HTTP API in front of the same Lambda (the Function URL keeps working).
+3. Create a **CNAME** `pharma` → the stack output `DomainDnsTarget`. API Gateway answers after at most 30 s, which still covers the ~15 s database resume.
+
+## The WhatsApp router (optional): wassap.munim.online
+
+`aws/wassap.yaml` + `aws/wassap/router.py`: one small Lambda that owns Meta's single webhook URL and forwards to Munim or Pharmasense, with a
+Google-sign-in-protected flip switch. Package with `./aws/wassap/package.sh`, upload `aws/build/wassap-router.zip` and `aws/wassap.yaml`, create the stack
+(`ArtifactBucket`, `CertificateArn`, `MunimWebhookUrl`, `PharmasenseWebhookUrl`, `GoogleClientId`, `AdminEmails`), then CNAME `wassap` → its `DnsTarget` output.
+Details, the Google setup and the cut-over checklist: [`docs/wassap.md`](../docs/wassap.md).
+
 ## Update the code
 
 ```bash
@@ -75,7 +88,7 @@ aws lambda update-function-code --function-name pharmasense-api --s3-bucket $BUC
 ## Operate
 
 * **Rotate the demo password:** `aws secretsmanager put-secret-value …` with a new `DEMO_PASSWORD`, then `invoke '{"task":"reset_demo_password"}'`.
-* **Switch WhatsApp:** stack parameter `WhatsAppProvider` (`mock` | `pharmasense` | `munim`), see `docs/whatsapp.md`.
+* **Switch WhatsApp:** stack parameter `WhatsAppProvider` (`mock` | `pharmasense` | `munim` | `wassap` = follow the router), see `docs/whatsapp.md` and `docs/wassap.md`.
 * **Before a live demo:** update the stack with `DbMinAcu=0.5` so the database is never paused; set it back to `0` afterwards.
 * **Daily batch:** `ScheduleState=ENABLED` drafts purchase orders for HIGH-urgency drugs at 06:00 IST. (The bundled data ends in Dec 2024, so it is a replay.)
 * **AI brief with Bedrock:** `BriefLlm=bedrock`. Requires Amazon Bedrock to be enabled for the account; until then the brief falls back to a deterministic template (the app never fails because of it).

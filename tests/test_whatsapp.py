@@ -253,3 +253,88 @@ def test_munim_relay_is_hmac_protected_and_uses_the_same_decision_path(client, r
     r = client.post("/api/v1/whatsapp/relay", content=payload, headers={"x-pharmasense-signature": _sig("relay-secret", payload)})
     assert r.status_code == 200 and r.json()["approved"] is False and status(order["id"]) == "REJECTED"
     assert client.post("/api/v1/whatsapp/relay", content=b"{}", headers={"x-pharmasense-signature": _sig("relay-secret", b"{}")}).status_code == 400
+
+
+# ---------------------------------------------------------------- following the wassap router's switch
+class _FakeSSM:
+    def __init__(self, value=None, fail=False):
+        self.value, self.fail, self.calls = value, fail, 0
+
+    def get_parameter(self, Name):
+        self.calls += 1
+        if self.fail or self.value is None:
+            raise RuntimeError("ParameterNotFound / AccessDenied")
+        return {"Parameter": {"Value": self.value}}
+
+
+@pytest.fixture
+def follow(cfg, monkeypatch):
+    """Provider 'wassap' with a fake SSM; call follow(value) to set what the router's parameter holds."""
+    from backend.whatsapp import switch
+
+    def _set(value=None, fail=False):
+        switch.reset_cache()
+        fake = _FakeSSM(value, fail)
+        monkeypatch.setattr(switch, "_client", fake)
+        return fake
+
+    cfg(whatsapp_provider="wassap", wassap_mode_param="/wassap/mode")
+    yield _set
+    switch.reset_cache()
+
+
+def test_wassap_provider_follows_the_routers_mode(follow):
+    from backend.whatsapp import effective_provider_name
+
+    follow("pharmasense"); assert effective_provider_name() == "pharmasense" and isinstance(get_provider(), PharmasenseProvider)
+    follow("munim"); assert effective_provider_name() == "munim" and isinstance(get_provider(), MunimProvider)
+    follow(" Munim\n"); assert effective_provider_name() == "munim"                      # tolerant of whitespace/case
+
+
+@pytest.mark.parametrize("value, fail", [("twilio", False), ("", False), (None, False), ("munim", True)])
+def test_wassap_fails_closed_to_mock_when_the_switch_is_unreadable_or_invalid(follow, value, fail):
+    from backend.whatsapp import effective_provider_name
+
+    follow(value, fail)
+    assert effective_provider_name() == "mock" and isinstance(get_provider(), MockProvider)
+
+
+def test_wassap_without_a_parameter_name_is_mock(cfg):
+    from backend.whatsapp import effective_provider_name
+
+    cfg(whatsapp_provider="wassap", wassap_mode_param="")
+    assert effective_provider_name() == "mock"
+
+
+def test_the_switch_is_cached_briefly_and_a_flip_is_seen_after_the_ttl(monkeypatch):
+    from backend.whatsapp import switch
+
+    switch.reset_cache()
+    fake = _FakeSSM("munim")
+    assert switch.read_mode("/p", client=fake, ttl=15, now=1000) == "munim"
+    fake.value = "pharmasense"
+    assert switch.read_mode("/p", client=fake, ttl=15, now=1010) == "munim" and fake.calls == 1      # still cached
+    assert switch.read_mode("/p", client=fake, ttl=15, now=1016) == "pharmasense" and fake.calls == 2  # the flip is picked up
+    switch.reset_cache()
+
+
+def test_the_webhook_and_health_follow_the_switch(client, follow, cfg):
+    cfg(whatsapp_provider="wassap", wassap_mode_param="/wassap/mode", meta_verify_token="vt", meta_app_secret="appsecret")
+    follow("munim")
+    assert client.get("/api/v1/whatsapp/webhook").status_code == 404                       # not ours while routed to Munim
+    h = client.get("/health").json()
+    assert h["whatsapp_provider"] == "munim" and h["whatsapp_setting"] == "wassap"
+    follow("pharmasense")
+    ok = client.get("/api/v1/whatsapp/webhook", params={"hub.mode": "subscribe", "hub.verify_token": "vt", "hub.challenge": "CHAL"})
+    assert ok.status_code == 200 and ok.text == "CHAL"                                     # ours the moment the router says so
+    assert client.get("/health").json()["whatsapp_provider"] == "pharmasense"
+
+
+def test_orders_use_the_allow_list_whenever_the_effective_provider_is_real(client, rajiv, follow):
+    headers, user = rajiv
+    drug = _inventory(client, headers, user["hospital_id"])[0]["drugs"]
+    body = {"hospital_id": user["hospital_id"], "drug_id": drug["id"], "quantity": 5, "mode": "oversight", "phone_number": PHONE}
+    follow(None)                                                                           # unreadable switch -> mock -> demo works
+    assert client.post("/api/v1/orders/create", headers=headers, json=body).status_code == 200
+    follow("pharmasense")                                                                  # real provider and the number is not allowed
+    assert client.post("/api/v1/orders/create", headers=headers, json=body).status_code == 400

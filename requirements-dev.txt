@@ -14,3 +14,4 @@ rapidfuzz>=3.6
 nbformat>=5.9
 nbclient>=0.10
 ipykernel>=6.29
+cryptography>=42
