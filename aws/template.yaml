@@ -1,0 +1,207 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Pharmasense demo - everything in one stack: Aurora PostgreSQL Serverless v2 (Data API, scales to zero),
+  one Lambda that serves the API AND the web UI behind a Function URL, secrets, and an optional daily schedule.
+  No VPC attachment, no NAT, no containers, no Kafka/Redis.
+
+Parameters:
+  ArtifactBucket: {Type: String, Description: "S3 bucket holding the Lambda zip (create it first; see aws/README.md)"}
+  ArtifactKey:    {Type: String, Description: "S3 key of pharmasense-api.zip"}
+  VpcId:          {Type: "AWS::EC2::VPC::Id", Description: "VPC for the database (the default VPC is fine; the DB is not publicly reachable)"}
+  SubnetIds:      {Type: "List<AWS::EC2::Subnet::Id>", Description: "At least two subnets in different AZs"}
+
+  WhatsAppProvider:
+    Type: String
+    Default: mock
+    AllowedValues: [mock, pharmasense, munim]
+    Description: "THE SWITCH. mock = log only; pharmasense = own Meta app; munim = Munim's Lambda (also grants invoke permission on it)"
+  WhatsAppAllowedNumbers: {Type: String, Default: "", Description: "Comma-separated digits. Real providers send ONLY to these; empty = nothing is sent"}
+  MunimFunctionName: {Type: String, Default: munim-meta-webhook}
+
+  DemoPassword:      {Type: String, NoEcho: true, MinLength: 10, Description: "Shared password of the demo accounts"}
+  JwtSecret:         {Type: String, NoEcho: true, MinLength: 32}
+  RelaySharedSecret: {Type: String, NoEcho: true, MinLength: 32, Description: "HMAC secret for POST /whatsapp/relay (Munim mode)"}
+  MetaVerifyToken:   {Type: String, NoEcho: true, MinLength: 16, Description: "Verify token to type into Meta's webhook form"}
+
+  DbMinAcu: {Type: Number, Default: 0, AllowedValues: [0, 0.5, 1], Description: "0 = auto-pause when idle (cheapest; first request after a pause takes ~15 s). Use 0.5 during a live demo."}
+  DbMaxAcu: {Type: Number, Default: 2}
+  BriefLlm: {Type: String, Default: template, AllowedValues: [bedrock, template], Description: "template = deterministic brief; bedrock = Amazon Nova Micro (needs Bedrock enabled on the account)"}
+  ScheduleState: {Type: String, Default: DISABLED, AllowedValues: [ENABLED, DISABLED], Description: "Daily 06:00 IST batch that drafts POs for HIGH-urgency items"}
+
+Conditions:
+  UsesMunim: !Equals [!Ref WhatsAppProvider, munim]
+
+Resources:
+  # ------------------------------------------------------------------ database
+  DbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Pharmasense database subnets
+      SubnetIds: !Ref SubnetIds
+
+  DbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Pharmasense Aurora - no inbound rules (reached only through the RDS Data API)
+      VpcId: !Ref VpcId
+
+  DbCluster:
+    Type: AWS::RDS::DBCluster
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Engine: aurora-postgresql
+      EngineVersion: "17.9"
+      DatabaseName: pharmasense
+      MasterUsername: pharmasense_admin
+      ManageMasterUserPassword: true
+      EnableHttpEndpoint: true
+      StorageEncrypted: true
+      DeletionProtection: false
+      BackupRetentionPeriod: 1
+      CopyTagsToSnapshot: true
+      DBSubnetGroupName: !Ref DbSubnetGroup
+      VpcSecurityGroupIds: [!Ref DbSecurityGroup]
+      ServerlessV2ScalingConfiguration:
+        MinCapacity: !Ref DbMinAcu
+        MaxCapacity: !Ref DbMaxAcu
+        SecondsUntilAutoPause: 600
+
+  DbInstance:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBClusterIdentifier: !Ref DbCluster
+      DBInstanceClass: db.serverless
+      Engine: aurora-postgresql
+      PubliclyAccessible: false
+
+  # ------------------------------------------------------------------ secrets
+  # Meta credentials are intentionally NOT stack parameters: fill them in this secret afterwards (see aws/README.md).
+  AppSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub "${AWS::StackName}/app"
+      Description: Pharmasense application secrets
+      SecretString: !Sub >-
+        {"JWT_SECRET":"${JwtSecret}","DEMO_PASSWORD":"${DemoPassword}","RELAY_SHARED_SECRET":"${RelaySharedSecret}",
+        "META_VERIFY_TOKEN":"${MetaVerifyToken}","META_PHONE_NUMBER_ID":"","META_WHATSAPP_TOKEN":"","META_APP_SECRET":""}
+
+  # ------------------------------------------------------------------ API + UI
+  ApiRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: "sts:AssumeRole"}]
+      ManagedPolicyArns: ["arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"]
+      Policies:
+        - PolicyName: pharmasense-api
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [rds-data:ExecuteStatement, rds-data:BatchExecuteStatement, rds-data:BeginTransaction, rds-data:CommitTransaction, rds-data:RollbackTransaction]
+                Resource: !Sub "arn:${AWS::Partition}:rds:${AWS::Region}:${AWS::AccountId}:cluster:${DbCluster}"
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: [!GetAtt DbCluster.MasterUserSecret.SecretArn, !Ref AppSecret]
+              - Effect: Allow
+                Action: [bedrock:InvokeModel]
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/amazon.nova-micro-v1:0"
+                  - !Sub "arn:${AWS::Partition}:bedrock:*:${AWS::AccountId}:inference-profile/*.amazon.nova-micro-v1:0"
+              - !If
+                - UsesMunim
+                - Effect: Allow
+                  Action: lambda:InvokeFunction
+                  Resource: !Sub "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${MunimFunctionName}"
+                - !Ref AWS::NoValue
+
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-api"
+      RetentionInDays: 14
+
+  ApiFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: [ApiLogGroup, DbInstance]
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-api"
+      Description: Pharmasense API + web UI (FastAPI via Mangum)
+      Runtime: python3.13
+      Handler: backend.lambda_handler.handler
+      Architectures: [x86_64]
+      MemorySize: 1024
+      Timeout: 90
+      Role: !GetAtt ApiRole.Arn
+      Code: {S3Bucket: !Ref ArtifactBucket, S3Key: !Ref ArtifactKey}
+      Environment:
+        Variables:
+          APP_ENV: production
+          DB_CLUSTER_ARN: !Sub "arn:${AWS::Partition}:rds:${AWS::Region}:${AWS::AccountId}:cluster:${DbCluster}"
+          DB_SECRET_ARN: !GetAtt DbCluster.MasterUserSecret.SecretArn
+          DB_NAME: pharmasense
+          APP_SECRET_ARN: !Ref AppSecret
+          WHATSAPP_PROVIDER: !Ref WhatsAppProvider
+          WHATSAPP_ALLOWED_NUMBERS: !Ref WhatsAppAllowedNumbers
+          MUNIM_FUNCTION_NAME: !Ref MunimFunctionName
+          MUNIM_REGION: !Ref AWS::Region
+          BRIEF_LLM: !Ref BriefLlm
+          BEDROCK_REGION: !Ref AWS::Region
+
+  ApiUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt ApiFunction.Arn
+      AuthType: NONE        # public by design: the UI, Meta's webhook and the login need it. Auth is enforced in the app (JWT, HMAC).
+
+  ApiUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ApiFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  ApiInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ApiFunction
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+  # ------------------------------------------------------------------ daily batch (off by default)
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{Effect: Allow, Principal: {Service: scheduler.amazonaws.com}, Action: "sts:AssumeRole"}]
+      Policies:
+        - PolicyName: invoke-api
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement: [{Effect: Allow, Action: "lambda:InvokeFunction", Resource: !GetAtt ApiFunction.Arn}]
+
+  DailyBatch:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: !Sub "${AWS::StackName}-daily-batch"
+      Description: 06:00 IST - draft purchase orders for HIGH-urgency drugs
+      ScheduleExpression: "cron(30 0 * * ? *)"
+      FlexibleTimeWindow: {Mode: "OFF"}
+      State: !Ref ScheduleState
+      Target:
+        Arn: !GetAtt ApiFunction.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{"task": "daily_batch"}'
+
+Outputs:
+  AppUrl:       {Description: "Open this: the web app + API", Value: !GetAtt ApiUrl.FunctionUrl}
+  WebhookUrl:   {Description: "Callback URL for Meta (WHATSAPP_PROVIDER=pharmasense)", Value: !Sub "${ApiUrl.FunctionUrl}api/v1/whatsapp/webhook"}
+  RelayUrl:     {Description: "Where Munim forwards replies (WHATSAPP_PROVIDER=munim)", Value: !Sub "${ApiUrl.FunctionUrl}api/v1/whatsapp/relay"}
+  FunctionName: {Value: !Ref ApiFunction}
+  AppSecretArn: {Value: !Ref AppSecret}
+  DbClusterArn: {Value: !Sub "arn:${AWS::Partition}:rds:${AWS::Region}:${AWS::AccountId}:cluster:${DbCluster}"}
