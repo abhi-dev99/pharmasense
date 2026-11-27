@@ -62,3 +62,23 @@ def test_throttle_counts_failures_only_and_success_clears(client):
         client.post("/api/v1/auth/login", json={"email": "kem.mumbai@pharmasense.in", "password": "bad"})
     assert client.post("/api/v1/auth/login", json={"email": "kem.mumbai@pharmasense.in", "password": "demo-pass-123"}).status_code == 429
     auth._attempts.clear()
+
+
+def test_epid_seed_is_resumable_with_an_explicit_cursor():
+    """An interrupted load is finished by following next_offset; a complete table is a no-op; nothing is lost or duplicated."""
+    from backend.db import db
+    from backend.seed import loader
+    total = db.fetch_one("SELECT count(*) AS n FROM epid_weekly")["n"]
+    assert loader.seed_epid(db)["remaining"] == 0                               # already complete -> immediate no-op
+    # delete rows from the MIDDLE of the table (not a file prefix): the old count-based cursor would loop forever here
+    db.execute("DELETE FROM epid_weekly WHERE (district_id, disease, week_start_date) IN "
+               "(SELECT district_id, disease, week_start_date FROM epid_weekly ORDER BY week_start_date DESC, district_id LIMIT 5000)")
+    assert db.fetch_one("SELECT count(*) AS n FROM epid_weekly")["n"] == total - 5000
+    r = loader.seed_epid(db, budget_seconds=0)                                   # budget 0 -> exactly one batch, then a clean stop
+    assert r["loaded"] == loader.EPID_BATCH and r["remaining"] > 0 and r["next_offset"] == loader.EPID_BATCH
+    for _ in range(200):                                                         # bounded: a bug must fail, never hang
+        if r["remaining"] == 0:
+            break
+        r = loader.seed_epid(db, budget_seconds=0, offset=r["next_offset"])
+    assert r["remaining"] == 0
+    assert db.fetch_one("SELECT count(*) AS n FROM epid_weekly")["n"] == total

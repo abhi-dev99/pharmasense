@@ -60,15 +60,33 @@ def seed_reference(database: DB) -> dict:
     return n
 
 
-def seed_epid(database: DB, *, force: bool = False) -> int:
-    existing = database.fetch_one("SELECT count(*) AS n FROM epid_weekly") or {"n": 0}
-    if int(existing["n"]) > 0 and not force:
-        return 0
-    return database.executemany(
-        "INSERT INTO epid_weekly (district_id, disease, week_start_date, cases) "
-        "VALUES (:d, :z, CAST(:w AS date), :c) ON CONFLICT DO NOTHING",
-        [{"d": r["district_id"], "z": r["disease"], "w": r["week_start_date"], "c": int(r["cases"])} for r in _rows("epid_weekly.csv.gz")],
-    )
+EPID_BATCH = 1000
+
+
+def seed_epid(database: DB, *, force: bool = False, budget_seconds: float | None = None, offset: int = 0) -> dict:
+    """Resumable load of epid_weekly with an EXPLICIT cursor (no assumptions about what is already in the table).
+
+    Each batch is atomic and idempotent (ON CONFLICT DO NOTHING). ``budget_seconds`` stops cleanly before a Lambda timeout and
+    the result carries ``next_offset``: call again with ``offset=next_offset`` until ``remaining`` is 0. A fresh call at offset 0
+    on an already-complete table returns immediately."""
+    import time
+
+    rows = [{"d": r["district_id"], "z": r["disease"], "w": r["week_start_date"], "c": int(r["cases"])} for r in _rows("epid_weekly.csv.gz")]
+    total = len(rows)
+    if offset == 0 and not force:
+        have = int((database.fetch_one("SELECT count(*) AS n FROM epid_weekly") or {"n": 0})["n"])
+        if have >= total:
+            return {"loaded": 0, "remaining": 0, "next_offset": total, "total": total}
+    t0, i = time.time(), max(0, offset)
+    while i < total:
+        chunk = rows[i : i + EPID_BATCH]
+        database.executemany(
+            "INSERT INTO epid_weekly (district_id, disease, week_start_date, cases) "
+            "VALUES (:d, :z, CAST(:w AS date), :c) ON CONFLICT DO NOTHING", chunk)
+        i += len(chunk)
+        if budget_seconds is not None and time.time() - t0 > budget_seconds:
+            break
+    return {"loaded": i - max(0, offset), "remaining": total - i, "next_offset": i, "total": total}
 
 
 def seed_inventory(database: DB) -> int:
@@ -101,10 +119,20 @@ def seed_users(database: DB, password: str) -> int:
     )
 
 
-def seed_all(*, demo_password: str = "", database: DB | None = None, force_epid: bool = False) -> dict:
+def seed_all(*, demo_password: str = "", database: DB | None = None, force_epid: bool = False,
+             budget_seconds: float | None = None, epid_offset: int = 0) -> dict:
     database = database or default_db
     out = seed_reference(database)
-    out["epid_weekly"] = seed_epid(database, force=force_epid)
+    epid = seed_epid(database, force=force_epid, budget_seconds=budget_seconds, offset=epid_offset)
+    out["epid_weekly"], out["epid_remaining"], out["epid_next_offset"] = epid["loaded"], epid["remaining"], epid["next_offset"]
     out["inventory"] = seed_inventory(database)
     out["users"] = seed_users(database, demo_password) if demo_password else 0
     return out
+
+
+def reset_demo_password(password: str, *, database: DB | None = None) -> int:
+    """Rotate the shared demo password (e.g. after changing the DEMO_PASSWORD secret). Returns accounts updated."""
+    if not password or len(password) < 8:
+        raise ValueError("DEMO_PASSWORD must be at least 8 characters")
+    database = database or default_db
+    return database.execute("UPDATE app_users SET password_hash = :p", {"p": hash_password(password)})

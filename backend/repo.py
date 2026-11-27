@@ -76,7 +76,7 @@ def national_totals(disease: str, since: str | None) -> list[dict]:
 def seasonal_profile(state: str | None, disease: str) -> list[dict]:
     """Mean reported cases per record by calendar month, for one state or (state=None) nationally."""
     return db.fetch_all(
-        "SELECT CAST(EXTRACT(MONTH FROM e.week_start_date) AS INT) AS month, AVG(e.cases) AS mean_cases, COUNT(*) AS n "
+        "SELECT CAST(EXTRACT(MONTH FROM e.week_start_date) AS INT) AS month, CAST(AVG(e.cases) AS DOUBLE PRECISION) AS mean_cases, COUNT(*) AS n "
         "FROM epid_weekly e JOIN districts d ON d.id = e.district_id "
         "WHERE e.disease = :z AND (CAST(:s AS TEXT) IS NULL OR d.state = :s) GROUP BY 1 ORDER BY 1",
         {"s": state, "z": disease},

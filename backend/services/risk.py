@@ -1,7 +1,7 @@
 """
 Risk scoring. Two different, honestly-labelled methods:
 
-* malaria  - a REAL forecast (ridge regression, see ml/regression/train.py). ``score`` is the percentile of the
+* malaria  - a REAL forecast (gradient-boosted trees, see ml/regression/train.py). ``score`` is the percentile of the
              predicted weekly cases within the district's own training-years distribution; HIGH >= 90th, MEDIUM >= 75th.
 * dengue / cholera / acute_diarrhoeal_disease - the public data is a sparse list of outbreak REPORTS, not a weekly
              series, so there is nothing to forecast from. We report a DESCRIPTIVE seasonal-climatology index
@@ -48,7 +48,7 @@ def malaria_score(district: dict) -> dict:
         "disease": "malaria", "score": round(score, 4), "risk_level": level(score),
         "predicted_cases": int(round(sum(w["predicted"] for w in f["weeks"]))),
         "baseline_cases": int(round(sum(last52) / max(len(last52), 1) * HORIZON_WEEKS)),
-        "model_used": f"ridge_regression ({f['model_version']})",
+        "model_used": f"gradient_boosting ({f['model_version']})",
         "is_anomaly": bool(pts and pts[-1][1] >= q["95"] and pts[-1][1] >= 10),
         "observed_last_week": pts[-1][1], "as_of": f["as_of"], "horizon_weeks": HORIZON_WEEKS,
         "interval_80": [int(round(sum(w["lower"] for w in f["weeks"]))), int(round(sum(w["upper"] for w in f["weeks"])))],
@@ -91,7 +91,23 @@ def district_risk(district_id: str, diseases: list[str], on: dt.date | None = No
             "computed_at": on.isoformat(), "data_as_of": as_of}
 
 
+_NATIONAL_CACHE: dict[str, tuple[float, dict]] = {}
+NATIONAL_TTL_SECONDS = 300
+
+
 def national_geojson(disease: str) -> dict:
+    """Public endpoint, so it is cached per container for a few minutes: repeated calls cost no database time."""
+    import time
+
+    hit = _NATIONAL_CACHE.get(disease)
+    if hit and time.time() - hit[0] < NATIONAL_TTL_SECONDS:
+        return hit[1]
+    result = _national_geojson(disease)
+    _NATIONAL_CACHE[disease] = (time.time(), result)
+    return result
+
+
+def _national_geojson(disease: str) -> dict:
     if disease == "malaria":
         last = repo.latest_week("malaria")
         since = (dt.date.fromisoformat(last) - dt.timedelta(weeks=51)).isoformat() if last else None

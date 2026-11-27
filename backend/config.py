@@ -56,7 +56,8 @@ class Settings(BaseSettings):
 
     # --- briefs (LLM) ---
     brief_llm: str = "template"                  # bedrock | gemini | template
-    bedrock_model_id: str = "amazon.nova-micro-v1:0"
+    # In ap-south-1 Nova Micro is only invocable through its cross-region inference profile (the bare model id is rejected).
+    bedrock_model_id: str = "apac.amazon.nova-micro-v1:0"
     bedrock_region: str = "ap-south-1"
     google_gemini_api_key: str = ""
 

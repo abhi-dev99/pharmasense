@@ -14,7 +14,7 @@ def test_district_risk_is_real_forecast_for_malaria_and_labelled_descriptive_for
     headers, user = rajiv
     j = client.get("/api/v1/risk/district/jharkhand__godda?diseases=malaria,dengue", headers=headers).json()
     by = {s["disease"]: s for s in j["scores"]}
-    assert by["malaria"]["model_used"].startswith("ridge_regression") and by["malaria"]["risk_level"] in {"LOW", "MEDIUM", "HIGH"}
+    assert by["malaria"]["model_used"].startswith("gradient_boosting") and by["malaria"]["risk_level"] in {"LOW", "MEDIUM", "HIGH"}
     assert by["malaria"]["interval_80"][0] <= by["malaria"]["predicted_cases"] <= by["malaria"]["interval_80"][1]
     assert "descriptive" in by["dengue"]["model_used"]                                  # never presented as a forecast
     assert client.get("/api/v1/risk/district/nowhere", headers=headers).status_code == 404
@@ -50,8 +50,8 @@ def test_outbreak_drives_icmr_demand(client):
 
 def test_model_evaluation_is_public_and_honest(client):
     j = client.get("/api/v1/model/evaluation").json()
-    assert j["version"] == "malaria_ridge_v1" and len(j["backtest_h1_national"]) > 90 and j["limitations"]
-    assert j["metrics"]["1"]["ridge"]["r2"] > 0.9 and "event_ridge" in j["metrics"]["1"]
+    assert j["version"] == "malaria_gbm_v2" and len(j["backtest_h1_national"]) > 90 and j["limitations"]
+    assert j["metrics"]["1"]["served"]["r2"] > 0.9 and "event_served" in j["metrics"]["1"] and j["feature_importance_h1"]
 
 
 def test_inventory_and_brief(client, rajiv):
@@ -64,5 +64,15 @@ def test_inventory_and_brief(client, rajiv):
 
 def test_health_reports_provider_without_leaking_secrets(client):
     j = client.get("/health").json()
-    assert j["db"] == "up" and j["whatsapp_provider"] == "mock" and j["models"]["malaria"] == "malaria_ridge_v1"
+    assert j["db"] == "up" and j["whatsapp_provider"] == "mock" and j["models"]["malaria"] == "malaria_gbm_v2"
     assert "secret" not in str(j).lower() and "token" not in str(j).lower()
+
+
+def test_public_national_map_is_cached_per_container(client, monkeypatch):
+    from backend.services import risk
+    risk._NATIONAL_CACHE.clear()
+    first = client.get("/api/v1/risk/national?disease=malaria").json()
+    calls = []
+    monkeypatch.setattr(risk, "_national_geojson", lambda d: calls.append(d) or {})
+    assert client.get("/api/v1/risk/national?disease=malaria").json() == first and not calls     # served from the cache, no DB work
+    risk._NATIONAL_CACHE.clear()

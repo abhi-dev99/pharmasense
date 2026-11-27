@@ -2,7 +2,7 @@
 AWS Lambda entry point.
 
 * HTTP (Function URL)  -> the FastAPI app via Mangum.
-* Direct invoke / EventBridge  {"task": "migrate" | "seed" | "daily_batch" | "selftest"}  -> admin tasks.
+* Direct invoke / EventBridge  {"task": "migrate" | "seed" | "reset_demo_password" | "daily_batch" | "selftest"}  -> admin tasks.
   An HTTP request always carries ``requestContext``, so these tasks are NOT reachable from the internet;
   they need IAM permission to invoke the function.
 """
@@ -27,7 +27,12 @@ def run_task(event: dict) -> dict:
         return {"migrated": apply_schema()}
     if task == "seed":
         from backend.seed.loader import seed_all
-        return seed_all(demo_password=get_settings().demo_password, force_epid=bool(event.get("force")))
+        # Stops cleanly before the function timeout. While "epid_remaining" > 0, invoke again with {"task": "seed", "offset": <epid_next_offset>}.
+        return seed_all(demo_password=get_settings().demo_password, force_epid=bool(event.get("force")),
+                        budget_seconds=float(event.get("budget", 55)), epid_offset=int(event.get("offset", 0)))
+    if task == "reset_demo_password":
+        from backend.seed.loader import reset_demo_password
+        return {"accounts_updated": reset_demo_password(get_settings().demo_password)}
     if task == "daily_batch":
         from backend.services.batch import run_daily_batch
         return run_daily_batch()
@@ -49,5 +54,9 @@ def run_task(event: dict) -> dict:
 
 def handler(event, context):
     if isinstance(event, dict) and "task" in event and "requestContext" not in event:
-        return run_task(event)
+        try:
+            return run_task(event)
+        except Exception as exc:                      # surface the reason in the invoke response, not just in the logs
+            log.exception("task %s failed", event.get("task"))
+            return {"error": f"{type(exc).__name__}: {str(exc)[:500]}"}
     return _asgi(event, context)

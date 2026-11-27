@@ -24,7 +24,7 @@ def _template(ctx: dict) -> str:
     t = f"**{ctx['district']}** malaria outlook: {ctx['malaria']}. "
     if ctx["low_items"]:
         d = ctx["low_items"][0]
-        t += f"**{d['drug_name']}** has about **{d['days']:.0f} days** of cover, below the 45-day threshold. "
+        t += f"**{d['drug_name']}** has about **{d['days']:.0f} {'day' if round(d['days']) == 1 else 'days'}** of cover, below the 45-day threshold. "
     return t + "Review and approve the suggested purchase orders."
 
 

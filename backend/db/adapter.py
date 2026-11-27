@@ -156,9 +156,19 @@ class _DataApiDriver:
                 raise
         raise RuntimeError("database did not resume in time")
 
+    _TS = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}")
+
+    @classmethod
+    def _norm(cls, row: dict) -> dict:
+        """Make Data API rows look like psycopg2 rows: ISO-8601 timestamps with a 'T'."""
+        for k, v in row.items():
+            if isinstance(v, str) and cls._TS.match(v):
+                row[k] = v.replace(" ", "T", 1)
+        return row
+
     def query(self, sql: str, params: dict | None) -> list[dict]:
         r = self._call("execute_statement", sql=sql, parameters=self._params(params), formatRecordsAs="JSON", **self._tx())
-        return json.loads(r["formattedRecords"]) if r.get("formattedRecords") else []
+        return [self._norm(x) for x in json.loads(r["formattedRecords"])] if r.get("formattedRecords") else []
 
     def execute(self, sql: str, params: dict | None) -> int:
         r = self._call("execute_statement", sql=sql, parameters=self._params(params), **self._tx())

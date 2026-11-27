@@ -78,10 +78,12 @@ def model_evaluation():
     a = load_artifact()
     if a is None:
         raise HTTPException(503, "No model artifact loaded")
-    return {"version": a["version"], "trained_at": a["trained_at"], "target": a["target"], "data": a["data"], "features": a["features"],
-            "coefficients_h1": a["coefficients_h1"], "metrics": a["metrics"], "backtest_h1_national": a["backtest_h1_national"],
-            "exploratory": a.get("exploratory"),
+    return {"version": a["version"], "model_type": a["model_type"], "hyperparameters": a["hyperparameters"], "trained_at": a["trained_at"],
+            "target": a["target"], "data": a["data"], "features": a["features"],
+            "feature_importance_h1": a["feature_importance_h1"], "ridge_coefficients_h1": a["ridge_coefficients_h1"], "metrics": a["metrics"],
+            "backtest_h1_national": a["backtest_h1_national"], "exploratory": a.get("exploratory"),
             "limitations": ["Covers malaria only: dengue/cholera/diarrhoeal data are sparse outbreak reports, so they get a descriptive seasonal index, not a forecast.",
                             "Data ends 2024-12-23, so forecasts are a replay as of that date, not live.",
+                            "Tree models cannot extrapolate beyond the levels seen in training (largest district-week: 3,537 cases); a larger surge would be under-forecast.",
                             "Coverage: ~84% of malaria rows could be matched to census districts; renamed/new districts are excluded.",
-                            "Retransformation from log scale slightly under-predicts means; intervals are empirical (validation residuals)."]}
+                            "Retransformation from log scale slightly under-predicts means; intervals are empirical (2022 validation residuals) and cover ~80% of held-out weeks."]}

@@ -4,8 +4,8 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from fastapi import FastAPI, Request
-from fastapi.staticfiles import StaticFiles
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, Response
 
 from backend.api import auth, data, orders, whatsapp
 from backend.config import get_settings
@@ -48,4 +48,28 @@ def health():
 
 _dist = Path(__file__).with_name("frontend_dist")
 if _dist.is_dir():
-    app.mount("/", StaticFiles(directory=_dist, html=True), name="frontend")
+    # The exported site is served by an explicit file-resolving route instead of StaticFiles(html=True). StaticFiles redirects
+    # "/page" -> "/page/" whenever the ASGI path lacks a trailing slash, and behind a Lambda Function URL it always does, which
+    # produced an infinite redirect loop. Resolving the file ourselves is correct with or without the slash.
+    _root = _dist.resolve()
+
+    def _resolve(rel: str) -> Path | None:
+        rel = rel.strip("/")
+        base = (_root / rel).resolve()
+        if base != _root and _root not in base.parents:        # never serve anything outside the exported site
+            return None
+        for cand in (base, base.with_name(base.name + ".html") if rel else None, base / "index.html"):
+            if cand is not None and cand.is_file():
+                return cand
+        return None
+
+    @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)   # Next.js prefetches pages with HEAD
+    def frontend(path: str):
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not found")
+        f = _resolve(path)
+        if f is None:
+            page = _root / "404.html"
+            return FileResponse(page, status_code=404) if page.is_file() else Response(status_code=404)
+        immutable = path.startswith("_next/static/")             # content-hashed build assets
+        return FileResponse(f, headers={"Cache-Control": "public, max-age=31536000, immutable" if immutable else "no-cache"})

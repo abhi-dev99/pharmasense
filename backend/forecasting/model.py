@@ -1,6 +1,6 @@
 """
-Serving-side forecaster: loads a small JSON artifact (ridge coefficients on standardised log1p features)
-and predicts the next 1-4 weeks of cases for a district. No numpy/sklearn needed at runtime.
+Serving-side forecaster: loads a JSON artifact (gradient-boosted trees exported from scikit-learn) and predicts the
+next 1-4 weeks of cases for a district. Pure Python: no numpy / sklearn / lightgbm needed at runtime.
 """
 from __future__ import annotations
 
@@ -13,13 +13,25 @@ from typing import Sequence
 
 from .features import FEATURES, HORIZONS, contiguous, features_at, log_series
 
-ARTIFACT = Path(__file__).with_name("artifacts") / "malaria_ridge_v1.json"
+ARTIFACT = Path(__file__).with_name("artifacts") / "malaria_gbm_v2.json"
 
 
 @lru_cache
 def load_artifact(path: str | None = None) -> dict | None:
     p = Path(path) if path else ARTIFACT
     return json.loads(p.read_text()) if p.exists() else None
+
+
+def predict_gbm(model: dict, x: Sequence[float]) -> float:
+    """Sum of tree leaf values (shrinkage already folded in) on top of the base prediction, on the log1p scale."""
+    total = model["base"]
+    for t in model["trees"]:
+        f, th, left, right = t["f"], t["t"], t["l"], t["r"]
+        i = 0
+        while f[i] >= 0:
+            i = left[i] if x[f[i]] <= th[i] else right[i]
+        total += t["v"][i]
+    return total
 
 
 def percentile_rank(value: float, quantiles: dict[str, float]) -> float:
@@ -49,8 +61,7 @@ def forecast(rows: Sequence[tuple[dt.date, float]], horizon_weeks: int = 2, arti
         if x is None:
             return None
         m = art["horizons"][str(h)]
-        z = [(xi - mu) / (sd or 1.0) for xi, mu, sd in zip(x, art["scaler"]["mean"], art["scaler"]["scale"])]
-        yhat = m["intercept"] + sum(c * zi for c, zi in zip(m["coef"], z))
+        yhat = predict_gbm(m, x)
         out.append({
             "week": target.isoformat(),
             "predicted": max(0.0, math.expm1(yhat)),
