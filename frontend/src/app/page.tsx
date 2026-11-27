@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Activity, ShieldAlert, PackageCheck, Zap, Database, Lock, Thermometer, Search, Droplets, Wind, BarChart3, Brain, Calendar, Clock } from "lucide-react";
 import { useRef } from "react";
 import { IndiaHeatmap } from "@/components/shared/IndiaHeatmap";
+import { ModelEvidence } from "@/components/shared/ModelEvidence";
 
 export default function LandingPage() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -68,7 +69,7 @@ export default function LandingPage() {
               transition={{ delay: 0.4, duration: 0.8 }}
               className="mt-6 text-xl md:text-2xl text-gray-500 font-light tracking-tight"
             >
-              Enterprise pharmaceutical supply chain intelligence for India's 641 districts and 25,000 public health facilities.
+              Drug-demand forecasting for India&apos;s 640 census districts, built on public outbreak data.
             </motion.p>
           </div>
 
@@ -113,9 +114,9 @@ export default function LandingPage() {
               <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] transition-all duration-300 ease-in-out">
                 <div className="overflow-hidden">
                   <ul className="space-y-2 text-gray-500 relative z-10 text-sm border-t border-gray-100 pt-4">
-                    <li className="flex items-start gap-2"><span className="text-blue-500 font-bold">•</span> Ingests live Epidemic data streams</li>
+                    <li className="flex items-start gap-2"><span className="text-blue-500 font-bold">•</span> Starts from a district&apos;s forecast cases</li>
                     <li className="flex items-start gap-2"><span className="text-blue-500 font-bold">•</span> Maps standard ICMR treatment protocols</li>
-                    <li className="flex items-start gap-2"><span className="text-blue-500 font-bold">•</span> e.g., 1 Dengue case = specific IV fluid units</li>
+                    <li className="flex items-start gap-2"><span className="text-blue-500 font-bold">•</span> e.g., 100 malaria cases ≈ 1,440 artemether-lumefantrine tablets</li>
                   </ul>
                 </div>
               </div>
@@ -126,15 +127,15 @@ export default function LandingPage() {
               <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center mb-6 shadow-lg shadow-emerald-500/20 text-white relative z-10">
                 <PackageCheck className="w-7 h-7" />
               </div>
-              <h3 className="text-2xl font-bold mb-2 relative z-10">Adjacency Pre-Stocking</h3>
-              <p className="text-gray-500 text-sm relative z-10 mb-4 font-medium">Proactively stocks before disease crosses borders.</p>
+              <h3 className="text-2xl font-bold mb-2 relative z-10">Backtested Forecasting</h3>
+              <p className="text-gray-500 text-sm relative z-10 mb-4 font-medium">A real malaria forecast, 1–4 weeks ahead.</p>
 
               <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] transition-all duration-300 ease-in-out">
                 <div className="overflow-hidden">
                   <ul className="space-y-2 text-gray-500 relative z-10 text-sm border-t border-gray-100 pt-4">
-                    <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">•</span> Monitors neighbouring district outbreaks</li>
-                    <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">•</span> Flags rising cross-border infection vectors</li>
-                    <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">•</span> Auto-generates proactive Purchase Orders</li>
+                    <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">•</span> Gradient-boosted trees on 15 years of weekly district data</li>
+                    <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">•</span> Compared with linear regression and persistence</li>
+                    <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">•</span> 80% prediction intervals, checked on held-out 2023–24</li>
                   </ul>
                 </div>
               </div>
@@ -145,120 +146,59 @@ export default function LandingPage() {
               <div className="w-14 h-14 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center mb-6 shadow-lg shadow-orange-500/20 text-white relative z-10">
                 <Database className="w-7 h-7" />
               </div>
-              <h3 className="text-2xl font-bold mb-2 relative z-10">Stock Rebalancing</h3>
-              <p className="text-gray-500 text-sm relative z-10 mb-4 font-medium">Digitally redirects surplus inventory to high-risk zones.</p>
+              <h3 className="text-2xl font-bold mb-2 relative z-10">Approve on WhatsApp</h3>
+              <p className="text-gray-500 text-sm relative z-10 mb-4 font-medium">Pharmacists decide from their phone.</p>
 
               <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] transition-all duration-300 ease-in-out">
                 <div className="overflow-hidden">
                   <ul className="space-y-2 text-gray-500 relative z-10 text-sm border-t border-gray-100 pt-4">
-                    <li className="flex items-start gap-2"><span className="text-orange-500 font-bold">•</span> Identifies overstocked health facilities</li>
-                    <li className="flex items-start gap-2"><span className="text-orange-500 font-bold">•</span> Re-routes surplus inventory dynamically</li>
-                    <li className="flex items-start gap-2"><span className="text-orange-500 font-bold">•</span> Eliminates waste and balances supply chains</li>
+                    <li className="flex items-start gap-2"><span className="text-orange-500 font-bold">•</span> Alert sent to the pharmacist&apos;s WhatsApp</li>
+                    <li className="flex items-start gap-2"><span className="text-orange-500 font-bold">•</span> Reply approve / reject, or react 👍</li>
+                    <li className="flex items-start gap-2"><span className="text-orange-500 font-bold">•</span> Only the number that got the alert can act on it</li>
                   </ul>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* ── Signal Dashboard ───────────────────────────────────────── */}
+          {/* ── Measured, not claimed ─────────────────────────────────── */}
           <div className="mt-32 pt-24 border-t border-gray-200">
             <div className="text-center mb-16">
               <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4" style={{ letterSpacing: "-0.03em" }}>
-                Every signal. One dashboard.
+                Measured, not claimed.
               </h2>
               <p className="text-gray-500 text-lg max-w-2xl mx-auto">
-                Pharmasense ingests 6 real-time signals simultaneously, each powered by a distinct AI model — to detect outbreaks before health systems react.
+                One forecaster, evaluated on data it never saw. Every number below is read live from the model&apos;s own held-out test, next to the simple baselines it has to beat.
               </p>
             </div>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[
-                { label: "Epidemiological (IDSP)", icon: Activity, color: "text-red-500", bg: "bg-red-50", border: "border-red-200", value: "↑ Dengue + Diarrhoeal Rising", model: "ST-GNN", status: "ALERT", statusColor: "bg-red-100 text-red-700", detail: "80,370 cumulative dengue cases tracked across 641 districts. Diarrhoeal cases up 34% WoW." },
-                { label: "Weather (IMD)", icon: Thermometer, color: "text-orange-500", bg: "bg-orange-50", border: "border-orange-200", value: "38°C · 82% humidity", model: "GraphWaveNet", status: "HIGH RISK", statusColor: "bg-orange-100 text-orange-700", detail: "Stagnant water in 3 districts. Peak mosquito breeding window activated." },
-                { label: "Search Trend Index", icon: Search, color: "text-blue-500", bg: "bg-blue-50", border: "border-blue-200", value: "2.4× above baseline", model: "Prophet", status: "ANOMALY", statusColor: "bg-blue-100 text-blue-700", detail: "'Dengue fever symptoms' spiked 2.4× above seasonal baseline in Delhi NCR." },
-                { label: "Rainfall Index (IMD)", icon: Droplets, color: "text-cyan-500", bg: "bg-cyan-50", border: "border-cyan-200", value: "+40% of normal", model: "N-BEATS", status: "MODERATE", statusColor: "bg-cyan-100 text-cyan-700", detail: "Above-average monsoon onset. 3 districts with confirmed standing water." },
-                { label: "ML Ensemble Score", icon: BarChart3, color: "text-indigo-500", bg: "bg-indigo-50", border: "border-indigo-200", value: "66% confidence", model: "ST-GNN + TFT", status: "ACTIVE", statusColor: "bg-indigo-100 text-indigo-700", detail: "Ensemble predicts continued dengue + diarrhoeal co-rise over next 4 weeks." },
-                { label: "Inventory Stress", icon: Database, color: "text-violet-500", bg: "bg-violet-50", border: "border-violet-200", value: "14 drugs <30d cover", model: "LightGBM", status: "WATCH", statusColor: "bg-violet-100 text-violet-700", detail: "14 disease-critical drugs have less than 30 days of supply cover remaining." },
-              ].map((card) => {
-                const Icon = card.icon;
-                return (
-                  <div key={card.label} className={`bg-white border rounded-xl p-5 shadow-sm ${card.border}`}>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className={`p-2 rounded-lg ${card.bg}`}><Icon className={`w-4 h-4 ${card.color}`} /></div>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${card.statusColor}`}>{card.status}</span>
-                    </div>
-                    <div className="text-xs text-gray-400 mb-0.5">{card.label}</div>
-                    <div className="font-semibold text-gray-900 text-sm mb-1">{card.value}</div>
-                    <p className="text-xs text-gray-400 leading-relaxed mb-2">{card.detail}</p>
-                    <div className="text-[10px] text-gray-400 font-mono border-t border-gray-100 pt-1.5">
-                      Model: <span className="text-indigo-600 font-semibold">{card.model}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <ModelEvidence compact />
           </div>
 
-          {/* ── 7-Model Architecture ────────────────────────────────────── */}
+          {/* ── How it works ───────────────────────────────────────────── */}
           <div className="mt-32 pt-24 border-t border-gray-200">
             <div className="text-center mb-16">
               <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4" style={{ letterSpacing: "-0.03em" }}>
-                7-model AI architecture.
+                From data to a purchase order.
               </h2>
-              <p className="text-gray-500 text-lg max-w-2xl mx-auto">
-                Each model has a distinct role. No redundancy — the ensemble covers real-time, medium-term, and strategic horizons end-to-end.
-              </p>
             </div>
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div className="grid md:grid-cols-5 gap-4">
               {[
-                { name: "ST-GNN", full: "Spatio-Temporal Graph Neural Network", role: "Real-time outbreak detection & spatial spread across districts", horizon: "1–4 weeks", color: "from-red-500 to-orange-500", badge: "SPATIAL" },
-                { name: "GraphWaveNet", full: "Adaptive Graph Convolution Network", role: "Dynamic graph learning for weather + mobility signal correlation", horizon: "1–3 weeks", color: "from-orange-500 to-amber-500", badge: "GRAPH" },
-                { name: "TFT", full: "Temporal Fusion Transformer", role: "Interpretable medium-term demand forecasting with 28 covariates", horizon: "4–12 weeks", color: "from-violet-500 to-indigo-500", badge: "INTERPRETABLE" },
-                { name: "N-BEATS", full: "Neural Basis Expansion (NCD)", role: "Non-communicable disease demand curves — pure DL, no covariates", horizon: "2–8 weeks", color: "from-blue-500 to-cyan-500", badge: "PURE DL" },
-              ].map((m) => (
-                <div key={m.name} className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
-                  <div className={`bg-gradient-to-br ${m.color} p-4 text-white`}>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-2xl font-black">{m.name}</span>
-                      <span className="text-[9px] bg-white/20 px-2 py-0.5 rounded-full font-bold">{m.badge}</span>
-                    </div>
-                    <div className="text-white/75 text-[10px]">{m.full}</div>
-                  </div>
-                  <div className="p-4">
-                    <p className="text-xs text-gray-600 leading-relaxed mb-2">{m.role}</p>
-                    <div className="flex items-center gap-1 text-[10px] text-gray-400">
-                      <Clock className="w-3 h-3" />{m.horizon}
-                    </div>
-                  </div>
+                { n: "1", t: "Collect & clean", d: "EpiClim outbreak reports and NVBDCP weekly malaria data. 22 disease spellings merged to 4; district names matched to the 640-district census list (84% of malaria rows placed)." },
+                { n: "2", t: "Forecast", d: "Gradient-boosted trees on lagged, log-scaled weekly cases and seasonality predict 1-4 weeks ahead per district, with 80% intervals. A linear regression is the baseline it must beat." },
+                { n: "3", t: "Translate", d: "ICMR treatment rules turn forecast cases into drug units: 100 malaria cases need about 1,440 artemether-lumefantrine tablets." },
+                { n: "4", t: "Size the order", d: "Compare against stock and consumption, replenish to 60 days of cover, scale to budget." },
+                { n: "5", t: "Act", d: "Draft the order, or alert the pharmacist on WhatsApp to approve or reject by reply or emoji." },
+              ].map(x => (
+                <div key={x.n} className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+                  <div className="w-8 h-8 rounded-full bg-[#111111] text-white text-sm font-bold flex items-center justify-center mb-3">{x.n}</div>
+                  <div className="font-semibold text-gray-900 mb-1">{x.t}</div>
+                  <p className="text-xs text-gray-500 leading-relaxed">{x.d}</p>
                 </div>
               ))}
             </div>
-            <div className="grid md:grid-cols-3 gap-4">
-              {[
-                { name: "Prophet", full: "Meta Prophet — Strategic Planner", role: "6–12 month demand forecasting with monsoon seasonality. Drives procurement budget planning.", horizon: "3–12 months", color: "from-emerald-500 to-teal-500", badge: "STRATEGIC", icon: Calendar },
-                { name: "LightGBM", full: "Gradient Boosting Decision Trees", role: "Inventory stress scoring and drug criticality ranking using epidemiological + inventory features.", horizon: "Continuous", color: "from-amber-500 to-yellow-500", badge: "BOOSTING", icon: Zap },
-                { name: "Gemini 1.5", full: "Google Gemini LLM", role: "Translates model outputs into executive-readable briefs and purchase order justifications in natural language.", horizon: "Real-time", color: "from-pink-500 to-rose-500", badge: "LLM", icon: Brain },
-              ].map((m) => {
-                const Icon = m.icon;
-                return (
-                  <div key={m.name} className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
-                    <div className={`bg-gradient-to-br ${m.color} p-4 text-white flex items-center gap-3`}>
-                      <Icon className="w-5 h-5 shrink-0" />
-                      <div>
-                        <div className="text-xl font-black">{m.name}</div>
-                        <div className="text-white/75 text-[10px]">{m.full}</div>
-                      </div>
-                      <span className="ml-auto text-[9px] bg-white/20 px-2 py-0.5 rounded-full font-bold shrink-0">{m.badge}</span>
-                    </div>
-                    <div className="p-4">
-                      <p className="text-xs text-gray-600 leading-relaxed mb-2">{m.role}</p>
-                      <div className="flex items-center gap-1 text-[10px] text-gray-400">
-                        <Clock className="w-3 h-3" />{m.horizon}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <p className="text-center text-xs text-gray-400 mt-6 max-w-3xl mx-auto">
+              Dengue, cholera and diarrhoeal disease are reported as sparse outbreak records, not weekly series, so they get a descriptive seasonal index rather than a forecast. Stock levels in this demo are synthetic.
+            </p>
           </div>
 
           {/* ── Built for scale ─────────────────────────────────────────── */}
@@ -269,24 +209,24 @@ export default function LandingPage() {
                   Built for scale.
                 </h2>
                 <p className="text-gray-500 text-lg leading-relaxed mb-8">
-                  Pharmasense is designed to handle the scale of India's public health infrastructure. It continuously syncs with HMIS data to predict localized outbreaks and adjust stock requirements automatically.
+                  Pharmasense turns public outbreak data into drug-level purchase recommendations for one hospital at a time, and keeps every assumption visible so a pharmacist can check it.
                 </p>
                 <ul className="space-y-4">
                   <li className="flex items-center gap-3 text-[#111111] font-medium">
-                    <Zap className="w-5 h-5 text-gray-400" /> Live Temporal Fusion Transformer (TFT) predictions
+                    <Zap className="w-5 h-5 text-gray-400" /> Malaria forecasts with measured, backtested error
                   </li>
                   <li className="flex items-center gap-3 text-[#111111] font-medium">
-                    <Database className="w-5 h-5 text-gray-400" /> Automated inventory redistribution
+                    <Database className="w-5 h-5 text-gray-400" /> Orders sized from forecast, ICMR rules and stock
                   </li>
                   <li className="flex items-center gap-3 text-[#111111] font-medium">
-                    <Lock className="w-5 h-5 text-gray-400" /> Enterprise-grade Role Based Access
+                    <Lock className="w-5 h-5 text-gray-400" /> Hospital-scoped access: each login sees only its own facility
                   </li>
                 </ul>
               </div>
               <div className="bg-[#f5f5f5] h-96 w-full flex items-center justify-center p-8 border border-gray-200 shadow-inner rounded-xl">
                  <div className="text-center">
                     <Activity className="w-12 h-12 text-[#2b2b2b] mx-auto mb-4" />
-                    <p className="text-gray-500 font-medium">Real-time telemetry active</p>
+                    <p className="text-gray-500 font-medium">Historical replay · data to Dec 2024</p>
                  </div>
               </div>
             </div>
@@ -340,7 +280,7 @@ export default function LandingPage() {
               pharma<span className="font-bold">sense</span>
             </div>
             <p className="text-gray-500 text-sm max-w-sm">
-              Enterprise predictive analytics for India's public health supply chain. Developed to anticipate shortages before they happen.
+              Predictive analytics for India&apos;s public health supply chain. Developed to anticipate shortages before they happen.
             </p>
           </div>
           <div>

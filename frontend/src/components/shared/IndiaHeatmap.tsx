@@ -16,17 +16,18 @@ interface Props {
   initialDisease?: string;
 }
 
-const fetcher = (url: string) => fetch(url).then(r => r.json());
+import { fetcher } from "@/lib/session";
 
 const DISEASES = [
-  { id: 'dengue', label: 'Dengue' },
   { id: 'malaria', label: 'Malaria' },
-  { id: 'typhoid', label: 'Typhoid' },
+  { id: 'dengue', label: 'Dengue' },
+  { id: 'cholera', label: 'Cholera' },
+  { id: 'acute_diarrhoeal_disease', label: 'Diarrhoeal' },
 ];
 
-export function IndiaHeatmap({ darkMode = false, initialDisease = "dengue" }: Props) {
+export function IndiaHeatmap({ darkMode = false, initialDisease = "malaria" }: Props) {
   const [disease, setDisease] = useState(initialDisease);
-  const { data, error, isLoading } = useSWR(`/api/v1/risk/national?disease=${disease}`, fetcher);
+  const { data, isLoading } = useSWR(`/api/v1/risk/national?disease=${disease}`, fetcher);
   const [hoverInfo, setHoverInfo] = useState<{
     longitude: number;
     latitude: number;
@@ -137,14 +138,14 @@ export function IndiaHeatmap({ darkMode = false, initialDisease = "dengue" }: Pr
               <div className="font-bold text-gray-900 mb-2 text-sm">{hoverInfo.districtName}</div>
               <div className="flex items-center gap-2 text-xs mb-1">
                 <Activity className="w-3 h-3 text-red-500 shrink-0" />
-                <span className="text-gray-500">Risk Level:</span>
+                <span className="text-gray-500">Relative burden:</span>
                 <span className={`font-semibold ${hoverInfo.riskScore > 0.6 ? 'text-red-600' : hoverInfo.riskScore > 0.3 ? 'text-orange-500' : 'text-emerald-600'}`}>
                   {hoverInfo.riskScore > 0.6 ? 'HIGH' : hoverInfo.riskScore > 0.3 ? 'MEDIUM' : 'LOW'}
                 </span>
               </div>
               {hoverInfo.cases > 0 && (
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="text-gray-500">Reported Cases:</span>
+                  <span className="text-gray-500">Cases:</span>
                   <span className="font-semibold text-gray-800">{hoverInfo.cases.toLocaleString('en-IN')}</span>
                 </div>
               )}
@@ -155,7 +156,8 @@ export function IndiaHeatmap({ darkMode = false, initialDisease = "dengue" }: Pr
 
       {/* Legend overlay */}
       <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow-md border border-gray-100 text-xs z-20 pointer-events-none">
-        <p className="font-semibold text-gray-700 mb-2">Risk Intensity</p>
+        <p className="font-semibold text-gray-700 mb-1">Case burden (log scale)</p>
+        <p className="text-[10px] text-gray-400 mb-2 max-w-[190px]">{data?.meta?.basis ?? ""}</p>
         <div className="flex items-center gap-1">
           <div className="h-2 w-20 rounded-full" style={{ background: 'linear-gradient(to right, rgba(252,165,165,0.4), #ef4444, #991b1b)' }} />
         </div>

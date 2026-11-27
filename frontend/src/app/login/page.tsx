@@ -4,49 +4,19 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, User, ChevronDown, ChevronUp, Eye, EyeOff } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { setSession } from "@/lib/session";
 
-// ─── Demo accounts — 5 real-ish facilities ─────────────────────────────────
+// Demo accounts: emails only. Passwords are never shipped in the JavaScript bundle; they are set by the
+// DEMO_PASSWORD secret of the deployment (see docs/aws.md) and verified by the server.
 const DEMO_ACCOUNTS = [
-  {
-    email:    "rajivgandhi@pharmasense.in",
-    password: "demo@123",
-    facility: "Rajiv Gandhi Govt. General Hospital",
-    city:     "Chennai, Tamil Nadu",
-    role:     "District Hospital · 2600 beds",
-    hospitalId: "a4174db7-8319-4494-9585-c4777f408ed9",
-  },
-  {
-    email:    "aiims.delhi@pharmasense.in",
-    password: "demo@123",
-    facility: "AIIMS New Delhi",
-    city:     "New Delhi, Delhi",
-    role:     "Tertiary Referral Centre · 2484 beds",
-    hospitalId: "b1234567-0000-0000-0000-000000000001",
-  },
-  {
-    email:    "kem.mumbai@pharmasense.in",
-    password: "demo@123",
-    facility: "KEM Hospital",
-    city:     "Mumbai, Maharashtra",
-    role:     "Municipal Hospital · 1800 beds",
-    hospitalId: "b1234567-0000-0000-0000-000000000002",
-  },
-  {
-    email:    "victoria.bangalore@pharmasense.in",
-    password: "demo@123",
-    facility: "Victoria Hospital",
-    city:     "Bengaluru, Karnataka",
-    role:     "District Hospital · 1260 beds",
-    hospitalId: "b1234567-0000-0000-0000-000000000003",
-  },
-  {
-    email:    "pgimer.chandigarh@pharmasense.in",
-    password: "demo@123",
-    facility: "PGIMER Chandigarh",
-    city:     "Chandigarh, Punjab",
-    role:     "Post-Graduate Institute · 2204 beds",
-    hospitalId: "b1234567-0000-0000-0000-000000000004",
-  },
+  { email: "rajivgandhi@pharmasense.in",        facility: "Rajiv Gandhi Govt. General Hospital", city: "Chennai, Tamil Nadu",     role: "State hospital · 2600 beds · quiet malaria district" },
+  { email: "godda@pharmasense.in",              facility: "Sadar Hospital Godda",                city: "Godda, Jharkhand",        role: "District hospital · malaria surge (HIGH)" },
+  { email: "budaun@pharmasense.in",             facility: "District Hospital Budaun",            city: "Budaun, Uttar Pradesh",   role: "District hospital · malaria surge (HIGH)" },
+  { email: "chaibasa@pharmasense.in",           facility: "Sadar Hospital Chaibasa",             city: "West Singhbhum, Jharkhand", role: "District hospital · highest malaria burden" },
+  { email: "kem.mumbai@pharmasense.in",         facility: "KEM Hospital",                        city: "Mumbai, Maharashtra",     role: "Municipal hospital · 1800 beds" },
+  { email: "aiims.delhi@pharmasense.in",        facility: "AIIMS New Delhi",                     city: "New Delhi, Delhi",        role: "Tertiary referral · 2484 beds" },
+  { email: "victoria.bangalore@pharmasense.in", facility: "Victoria Hospital",                   city: "Bengaluru, Karnataka",    role: "District hospital · 1260 beds" },
+  { email: "pgimer.chandigarh@pharmasense.in",  facility: "PGIMER Chandigarh",                   city: "Chandigarh",              role: "Post-graduate institute · 2204 beds" },
 ];
 
 export default function LoginPage() {
@@ -58,35 +28,28 @@ export default function LoginPage() {
   const [showCreds,   setShowCreds]   = useState(false);
   const [loading,     setLoading]     = useState(false);
 
-  function handleLogin(e: React.FormEvent) {
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setLoading(true);
-
-    // Small delay for UX
-    setTimeout(() => {
-      const account = DEMO_ACCOUNTS.find(
-        a => a.email.toLowerCase() === email.toLowerCase() && a.password === password
-      );
-      if (account) {
-        // Store session
-        localStorage.setItem("ps_user", JSON.stringify({
-          email:      account.email,
-          facility:   account.facility,
-          city:       account.city,
-          hospitalId: account.hospitalId,
-        }));
-        router.push("/overview");
-      } else {
-        setError("Invalid email or password. Use one of the demo accounts below.");
-        setLoading(false);
-      }
-    }, 600);
+    try {
+      const res = await fetch("/api/v1/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.detail || "Sign-in failed");
+      setSession({ token: body.token, user: body.user });
+      router.push("/overview/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Sign-in failed");
+      setLoading(false);
+    }
   }
 
   function fillDemo(acc: typeof DEMO_ACCOUNTS[0]) {
     setEmail(acc.email);
-    setPassword(acc.password);
     setError("");
   }
 
@@ -104,7 +67,7 @@ export default function LoginPage() {
             {/* Title */}
             <h1 className="text-2xl font-bold tracking-tight text-[#111111] mb-1">Login</h1>
             <p className="text-gray-500 text-sm mb-8">
-              Sign in to access your facility's Pharmasense dashboard.
+              Sign in to access your facility&apos;s Pharmasense dashboard.
             </p>
 
             <form className="space-y-5" onSubmit={handleLogin}>
@@ -215,7 +178,7 @@ export default function LoginPage() {
                         </div>
                       </button>
                     ))}
-                    <p className="text-[11px] text-gray-400 px-1 pt-1">All accounts use password: <code className="font-mono">demo@123</code></p>
+                    <p className="text-[11px] text-gray-400 px-1 pt-1">All demo accounts share one password, set by the deployment (DEMO_PASSWORD secret).</p>
                   </div>
                 </motion.div>
               )}

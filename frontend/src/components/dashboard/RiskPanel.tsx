@@ -1,47 +1,53 @@
 "use client";
 
-import useSWR from 'swr';
-import { motion } from 'framer-motion';
-import { AlertTriangle, TrendingUp, TrendingDown, Activity } from 'lucide-react';
-
-const fetcher = (url: string) => fetch(url).then(res => res.json());
+import useSWR from "swr";
+import { motion } from "framer-motion";
+import { AlertTriangle, TrendingUp, Activity, Info } from "lucide-react";
+import { fetcher } from "@/lib/session";
 
 interface RiskScore {
   disease: string;
-  score: number;
-  risk_level: 'HIGH' | 'MEDIUM' | 'LOW';
+  score: number | null;
+  risk_level: "HIGH" | "MEDIUM" | "LOW" | "UNKNOWN";
   predicted_cases: number;
   baseline_cases: number;
   model_used: string;
   is_anomaly: boolean;
+  as_of?: string;
+  horizon_weeks?: number;
+  interval_80?: [number, number];
+  observed_last_week?: number;
+  basis?: string;
+  note?: string;
 }
 
 interface RiskResponse {
   district_name: string;
   state: string;
   scores: RiskScore[];
-  computed_at: string;
+  data_as_of: string | null;
 }
 
-export function RiskPanel({ districtId, diseases = "dengue,malaria" }: { districtId: string; diseases?: string }) {
+const LEVEL = {
+  HIGH:    { badge: "bg-red-100 text-red-700",       bar: "bg-red-500" },
+  MEDIUM:  { badge: "bg-amber-100 text-amber-700",   bar: "bg-amber-500" },
+  LOW:     { badge: "bg-emerald-100 text-emerald-700", bar: "bg-emerald-500" },
+  UNKNOWN: { badge: "bg-gray-100 text-gray-600",     bar: "bg-gray-300" },
+} as const;
+
+const label = (d: string) => d.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+export function RiskPanel({ districtId, diseases = "malaria,dengue" }: { districtId: string; diseases?: string }) {
   const { data, error, isLoading } = useSWR<RiskResponse>(
-    `/api/v1/risk/district/${districtId}?diseases=${diseases}`,
+    districtId ? `/api/v1/risk/district/${districtId}?diseases=${diseases}` : null,
     fetcher,
-    { refreshInterval: 60000 }
   );
 
   if (isLoading) {
-    return (
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-pulse">
-        {[1, 2, 3].map(i => (
-          <div key={i} className="h-48 bg-gray-100 rounded-xl"></div>
-        ))}
-      </div>
-    );
+    return <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-pulse">{[1, 2, 3].map(i => <div key={i} className="h-48 bg-gray-100 rounded-xl" />)}</div>;
   }
-
   if (error || !data) {
-    return <div className="p-6 bg-red-50 text-red-600 rounded-xl">Failed to load risk intelligence. Please check if the backend is running.</div>;
+    return <div className="p-6 bg-red-50 text-red-600 rounded-xl">Could not load risk for this district.</div>;
   }
 
   return (
@@ -49,83 +55,55 @@ export function RiskPanel({ districtId, diseases = "dengue,malaria" }: { distric
       <div className="flex justify-between items-end">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-gray-900">Epidemiological Risk</h2>
-          <p className="text-sm text-gray-500">Live forecasting for {data.district_name}, {data.state}</p>
+          <p className="text-sm text-gray-500">{data.district_name}, {data.state}</p>
         </div>
-        <div className="text-xs text-gray-400">
-          Computed: {new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-        </div>
+        {data.data_as_of && <div className="text-xs text-gray-400">Data as of {data.data_as_of}</div>}
       </div>
-      
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {data.scores.map((score, idx) => (
-          <RiskCard key={score.disease} score={score} delay={idx * 0.1} />
-        ))}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        {data.scores.map((s, idx) => {
+          const c = LEVEL[s.risk_level] ?? LEVEL.UNKNOWN;
+          const isForecast = s.model_used.startsWith("gradient_boosting");
+          return (
+            <motion.div key={s.disease} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.08 }}
+              className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-gray-900">{label(s.disease)}</h3>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${c.badge}`}>{s.risk_level}</span>
+              </div>
+
+              {s.score !== null ? (
+                <div>
+                  <div className="flex justify-between text-xs text-gray-500 mb-1">
+                    <span>{isForecast ? "Percentile vs this district's own history" : "Seasonal intensity this month"}</span>
+                    <span className="font-semibold text-gray-800">{Math.round(s.score * 100)}{isForecast ? "th" : "%"}</span>
+                  </div>
+                  <div className="h-2 bg-gray-100 rounded-full overflow-hidden"><div className={`h-full ${c.bar}`} style={{ width: `${Math.round(s.score * 100)}%` }} /></div>
+                </div>
+              ) : (
+                <p className="text-xs text-gray-500 flex gap-1.5"><Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />{s.note ?? "No data"}</p>
+              )}
+
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <div className="text-[11px] text-gray-400 flex items-center gap-1"><TrendingUp className="w-3 h-3" />{isForecast ? `Forecast, next ${s.horizon_weeks} wks` : "Typical per report"}</div>
+                  <div className="font-bold text-gray-900">{s.predicted_cases.toLocaleString("en-IN")}</div>
+                  {s.interval_80 && <div className="text-[10px] text-gray-400">80% range {s.interval_80[0]}–{s.interval_80[1]}</div>}
+                </div>
+                <div>
+                  <div className="text-[11px] text-gray-400 flex items-center gap-1"><Activity className="w-3 h-3" />{isForecast ? "Recent average" : "Yearly average"}</div>
+                  <div className="font-bold text-gray-900">{s.baseline_cases.toLocaleString("en-IN")}</div>
+                </div>
+              </div>
+
+              {s.is_anomaly && <div className="text-xs text-red-600 flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5" />Last week was unusually high ({s.observed_last_week})</div>}
+              <div className="text-[10px] font-mono text-gray-400 border-t border-gray-100 pt-2" title={s.basis}>
+                {isForecast ? "Forecast · " : "Descriptive, not a forecast · "}{s.model_used}
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
     </div>
-  );
-}
-
-function RiskCard({ score, delay }: { score: RiskScore; delay: number }) {
-  const isHighRisk = score.risk_level === 'HIGH';
-  const increase = score.predicted_cases - score.baseline_cases;
-  const increasePercent = Math.round((increase / score.baseline_cases) * 100);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.5 }}
-      className={`relative overflow-hidden rounded-xl border p-6 shadow-sm transition-all ${
-        isHighRisk 
-          ? 'border-red-200 bg-red-50/30 shadow-red-100/50' 
-          : 'border-gray-200 bg-white'
-      }`}
-    >
-      {/* Background Pulse for High Risk */}
-      {isHighRisk && (
-        <motion.div 
-          animate={{ scale: [1, 1.05, 1], opacity: [0.3, 0.5, 0.3] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="absolute -top-10 -right-10 w-32 h-32 bg-red-500/10 rounded-full blur-2xl pointer-events-none"
-        />
-      )}
-
-      <div className="flex justify-between items-start mb-4">
-        <div className="flex items-center gap-2">
-          <div className={`p-2 rounded-lg ${isHighRisk ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-600'}`}>
-            <Activity size={18} />
-          </div>
-          <h3 className="font-semibold text-gray-900 capitalize">{score.disease.replace('_', ' ')}</h3>
-        </div>
-        <span className={`text-xs font-bold px-2 py-1 rounded-full ${
-          isHighRisk ? 'bg-red-100 text-red-700' : 
-          score.risk_level === 'MEDIUM' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'
-        }`}>
-          {score.risk_level}
-        </span>
-      </div>
-
-      <div className="flex items-end gap-3 mb-4">
-        <div className="text-4xl font-bold tracking-tight text-gray-900">
-          {score.predicted_cases}
-        </div>
-        <div className="text-sm text-gray-500 mb-1">predicted cases</div>
-      </div>
-
-      <div className="flex items-center gap-2 text-sm">
-        <div className={`flex items-center gap-1 font-medium ${increase > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
-          {increase > 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-          {Math.abs(increasePercent)}%
-        </div>
-        <span className="text-gray-500">vs baseline ({score.baseline_cases})</span>
-      </div>
-
-      {score.is_anomaly && (
-        <div className="mt-4 flex items-center gap-2 text-xs font-medium text-amber-700 bg-amber-50 p-2 rounded-lg border border-amber-200/50">
-          <AlertTriangle size={14} />
-          Search/Weather Anomaly Detected
-        </div>
-      )}
-    </motion.div>
   );
 }

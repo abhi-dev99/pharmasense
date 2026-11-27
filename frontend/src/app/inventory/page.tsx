@@ -8,41 +8,24 @@ import {
   Package, AlertTriangle, CheckCircle, Clock
 } from "lucide-react";
 
-const fetcher = (url: string) => fetch(url).then(r => r.json());
-const HOSPITAL_ID = "a4174db7-8319-4494-9585-c4777f408ed9";
+import { fetcher, useSession } from "@/lib/session";
 
 type SortKey = "name" | "dose" | "price" | "stock" | "reorder" | "days_cover" | "status";
 type SortDir = "asc" | "desc";
 type StatusFilter = "all" | "critical" | "low" | "ok";
 
-/**
- * Status based on stock-to-reorder ratio — realistic and DB-grounded.
- * stock / reorder:
- *   < 1.0  → Critical (below reorder point)
- *   1–2    → Low
- *   > 2    → OK
- * Also compute a "days cover" estimate from a sensible per-unit consumption
- * rate (10 units / 1000 stock ≈ reference), scaled so demo data looks real.
- */
-// Seeded pseudo-random (deterministic per drug name — stable across renders)
-function seededRand(seed: string, min: number, max: number): number {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
-  const t = Math.abs(h) / 2147483648;
-  return Math.floor(min + t * (max - min));
-}
-
+/** The reorder point is seeded as 14 days of background consumption, so days of cover = stock / (reorder / 14). */
 function getStatus(stock: number, reorder: number) {
-  const ratio = reorder > 0 ? stock / reorder : 10;
-  const dailyUsage = Math.max(1, reorder / 30);
+  const dailyUsage = Math.max(0.01, reorder / 14);
   const days = Math.round(stock / dailyUsage);
-  if (ratio < 1.0 || days < 7) return { label: "Critical", color: "bg-red-100 text-red-700 border-red-200",     days };
-  if (ratio < 2.0 || days < 30) return { label: "Low",      color: "bg-amber-100 text-amber-700 border-amber-200", days };
-  return                                { label: "OK",       color: "bg-emerald-100 text-emerald-700 border-emerald-200", days };
+  if (days < 14) return { label: "Critical", color: "bg-red-100 text-red-700 border-red-200", days };
+  if (days < 45) return { label: "Low",      color: "bg-amber-100 text-amber-700 border-amber-200", days };
+  return                { label: "OK",       color: "bg-emerald-100 text-emerald-700 border-emerald-200", days };
 }
 
 export default function InventoryPage() {
-  const { data, isLoading } = useSWR(`/api/v1/hospitals/${HOSPITAL_ID}/inventory`, fetcher);
+  const { user } = useSession();
+  const { data, isLoading } = useSWR(user ? `/api/v1/hospitals/${user.hospital_id}/inventory` : null, fetcher);
 
   const [search,        setSearch]        = useState("");
   const [sortKey,       setSortKey]       = useState<SortKey>("status");
@@ -55,11 +38,8 @@ export default function InventoryPage() {
     return inv.map((row: any) => {
       const drug   = row.drugs ?? {};
       const name   = drug.name ?? "Unknown";
-      // Vary stock realistically using seeded random (stable per drug name)
-      const rawStock   = row.stock_units ?? 1000;
-      const multiplier = seededRand(name, 5, 120) / 100; // 0.05 – 1.20
-      const stock      = Math.max(10, Math.round(rawStock * multiplier));
-      const reorder    = row.reorder_point ?? 200;
+      const stock      = row.stock_units ?? 0;
+      const reorder    = row.reorder_point ?? 0;
       const status     = getStatus(stock, reorder);
       return {
         id:          drug.id,

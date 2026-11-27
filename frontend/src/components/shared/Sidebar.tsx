@@ -13,8 +13,7 @@ import {
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
-const fetcher = (url: string) => fetch(url).then(r => r.json());
-const HOSPITAL_ID = "a4174db7-8319-4494-9585-c4777f408ed9";
+import { fetcher, clearSession, useSession } from "@/lib/session";
 
 const navItems = [
   { name: "Overview",        href: "/overview",      icon: LayoutDashboard },
@@ -26,23 +25,16 @@ const navItems = [
 export function Sidebar() {
   const pathname = usePathname();
   const router   = useRouter();
-  const { data: hospData } = useSWR(`/api/v1/hospitals/${HOSPITAL_ID}`, fetcher);
+  const { user } = useSession();
+  const { data: hospData } = useSWR(user ? `/api/v1/hospitals/${user.hospital_id}` : null, fetcher);
 
   const hospitalName = hospData?.name ?? "Loading…";
   const districtName = hospData?.district_name ?? "";
   const initials = hospitalName.split(" ").slice(0, 2).map((w: string) => w[0]).join("").toUpperCase();
 
-  async function handleSignOut() {
-    try {
-      // Clear Supabase session cookie by calling logout endpoint
-      await fetch("/api/v1/auth/logout", { method: "POST" }).catch(() => {});
-    } finally {
-      // Wipe any local session state and redirect to landing page
-      document.cookie.split(";").forEach(c => {
-        document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
-      });
-      router.push("/");
-    }
+  function handleSignOut() {
+    clearSession();
+    router.push("/login/");
   }
 
   return (

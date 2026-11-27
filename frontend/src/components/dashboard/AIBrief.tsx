@@ -4,7 +4,7 @@ import useSWR from 'swr';
 import { Sparkles, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 
-const fetcherBase = (url: string) => fetch(url).then(res => res.json());
+import { fetcher as fetcherBase } from "@/lib/session";
 
 interface BriefResponse {
   brief_markdown: string;
@@ -25,7 +25,7 @@ export function AIBrief({ hospitalId }: { hospitalId: string }) {
 
   const { data, error, isLoading } = useSWR<BriefResponse>(
     [`/api/v1/brief/hospital/${hospitalId}`, refreshKey],
-    ([url]) => fetcherBase(url),
+    ([url]: [string, number]) => fetcherBase(url),
     { revalidateOnFocus: false }
   );
 

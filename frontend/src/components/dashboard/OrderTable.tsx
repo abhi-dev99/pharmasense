@@ -4,7 +4,7 @@ import useSWR from 'swr';
 import { motion } from 'framer-motion';
 import { PackageOpen, AlertCircle, ShoppingCart } from 'lucide-react';
 
-const fetcher = (url: string) => fetch(url).then(res => res.json());
+import { fetcher } from "@/lib/session";
 
 interface DrugOrder {
   drug_id: string;
@@ -45,12 +45,12 @@ export function OrderTable({ hospitalId }: { hospitalId: string }) {
       <div className="flex justify-between items-end mb-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-gray-900">Supply Chain Optimization</h2>
-          <p className="text-sm text-gray-500">LP optimizer recommendations based on risk forecasts.</p>
+          <p className="text-sm text-gray-500">Orders sized from the forecast, ICMR treatment rules and current stock.</p>
         </div>
         <div className="text-right">
           <div className="text-sm text-gray-500">Required Budget</div>
           <div className="text-2xl font-bold text-[#111111]">
-            ₹{data.total_cost_inr.toLocaleString('en-IN')}
+            ₹{Math.round(data.total_cost_inr).toLocaleString('en-IN')}
           </div>
         </div>
       </div>
@@ -84,8 +84,8 @@ export function OrderTable({ hospitalId }: { hospitalId: string }) {
                   </div>
                 </td>
                 <td className="px-4 py-4 text-gray-600">{order.order_quantity.toLocaleString()} units</td>
-                <td className="px-4 py-4 text-gray-600">{order.weeks_of_cover} weeks</td>
-                <td className="px-4 py-4 text-gray-900 font-medium">₹{order.order_cost_inr.toLocaleString('en-IN')}</td>
+                <td className="px-4 py-4 text-gray-600">{order.weeks_of_cover.toFixed(1)} weeks</td>
+                <td className="px-4 py-4 text-gray-900 font-medium">₹{Math.round(order.order_cost_inr).toLocaleString('en-IN')}</td>
                 <td className="px-4 py-4">
                   <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
                     order.urgency === 'HIGH' ? 'bg-red-100 text-red-700' : 
