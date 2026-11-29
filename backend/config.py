@@ -37,7 +37,8 @@ class Settings(BaseSettings):
     # --- auth ---
     jwt_secret: str = ""
     jwt_ttl_minutes: int = 12 * 60
-    demo_password: str = ""                      # only used when seeding demo accounts
+    demo_password: str = ""                      # seeds the demo accounts
+    demo_autofill: bool = False                  # DEMO ONLY: lets the login page's "Fill" buttons also fill this password (GET /auth/demo)
 
     # --- WhatsApp: ONE switch ---------------------------------------------------------
     #   pharmasense : Pharmasense's own Meta Cloud API number/app (default on AWS)

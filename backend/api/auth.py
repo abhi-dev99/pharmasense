@@ -49,6 +49,16 @@ def login(req: LoginRequest, request: Request):
     return {"token": token, "user": {"email": user["email"], "facility": user["facility"], "hospital_id": user["hospital_id"], "role": user["role"]}}
 
 
+@router.get("/demo")
+def demo_hint():
+    """The shared demo password, for the login page's "Fill" buttons. Closed (404, same as any unknown route) unless the deployment opts in with
+    DEMO_AUTOFILL=true. This makes the demo accounts' password public by design, so it is meant for a presentation and should be switched off after."""
+    s = get_settings()
+    if not (s.demo_autofill and s.demo_password):
+        raise HTTPException(status_code=404, detail="Not Found")
+    return {"password": s.demo_password}
+
+
 @router.get("/me")
 def me(user: dict = Depends(current_user)):
     return {"email": user["sub"], "hospital_id": user.get("hid"), "role": user.get("role")}

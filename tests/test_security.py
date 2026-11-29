@@ -82,3 +82,24 @@ def test_epid_seed_is_resumable_with_an_explicit_cursor():
         r = loader.seed_epid(db, budget_seconds=0, offset=r["next_offset"])
     assert r["remaining"] == 0
     assert db.fetch_one("SELECT count(*) AS n FROM epid_weekly")["n"] == total
+
+
+# ---------------------------------------------------------------- demo autofill (opt-in, presentation only)
+def test_demo_password_hint_is_closed_by_default(client):
+    assert client.get("/api/v1/auth/demo").status_code == 404
+
+
+def test_demo_password_hint_opens_only_when_the_deployment_opts_in(client, cfg):
+    from tests.conftest import DEMO_PASSWORD, login
+
+    cfg(demo_autofill="true", demo_password=DEMO_PASSWORD)
+    r = client.get("/api/v1/auth/demo")
+    assert r.status_code == 200 and r.json() == {"password": DEMO_PASSWORD}
+    assert login(client, "godda@pharmasense.in", r.json()["password"])[1]["email"] == "godda@pharmasense.in"   # and it is the real one
+    cfg(demo_autofill="false")
+    assert client.get("/api/v1/auth/demo").status_code == 404                       # switching it off closes it again
+
+
+def test_an_empty_demo_password_is_never_served_even_when_autofill_is_on(client, cfg):
+    cfg(demo_autofill="true", demo_password="")
+    assert client.get("/api/v1/auth/demo").status_code == 404

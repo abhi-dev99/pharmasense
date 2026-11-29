@@ -87,6 +87,7 @@ aws lambda update-function-code --function-name pharmasense-api --s3-bucket $BUC
 
 ## Operate
 
+* **Demo autofill (presentations only):** stack parameter `DemoAutofill=true` lets the login page's *Fill →* buttons also fill the shared password (served by `GET /api/v1/auth/demo`, which is closed with 404 otherwise). That makes the demo password public, so set it back to `false` afterwards.
 * **Rotate the demo password:** `aws secretsmanager put-secret-value …` with a new `DEMO_PASSWORD`, then `invoke '{"task":"reset_demo_password"}'`.
 * **Switch WhatsApp:** stack parameter `WhatsAppProvider` (`mock` | `pharmasense` | `munim` | `wassap` = follow the router), see `docs/whatsapp.md` and `docs/wassap.md`.
 * **Before a live demo:** update the stack with `DbMinAcu=0.5` so the database is never paused; set it back to `0` afterwards.

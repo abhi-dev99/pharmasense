@@ -23,6 +23,7 @@ Parameters:
   CertificateArn: {Type: String, Default: "", Description: "ACM certificate in THIS region that covers DomainName"}
 
   DemoPassword:      {Type: String, NoEcho: true, MinLength: 10, Description: "Shared password of the demo accounts"}
+  DemoAutofill:      {Type: String, Default: "false", AllowedValues: ["true", "false"], Description: "DEMO ONLY. true = the login page's Fill buttons also fill the shared password (it then becomes public). Switch back to false after the demo."}
   JwtSecret:         {Type: String, NoEcho: true, MinLength: 32}
   RelaySharedSecret: {Type: String, NoEcho: true, MinLength: 32, Description: "HMAC secret for POST /whatsapp/relay (Munim mode)"}
   MetaVerifyToken:   {Type: String, NoEcho: true, MinLength: 16, Description: "Verify token to type into Meta's webhook form"}
@@ -151,6 +152,7 @@ Resources:
       Environment:
         Variables:
           APP_ENV: production
+          DEMO_AUTOFILL: !Ref DemoAutofill
           DB_CLUSTER_ARN: !Sub "arn:${AWS::Partition}:rds:${AWS::Region}:${AWS::AccountId}:cluster:${DbCluster}"
           DB_SECRET_ARN: !GetAtt DbCluster.MasterUserSecret.SecretArn
           DB_NAME: pharmasense
