@@ -13,9 +13,10 @@ receiving end) over public HTTPS. It holds **no Meta secret** and no IAM access 
 
 | URL | Who | What |
 |---|---|---|
-| `GET/POST /webhook` | Meta | forwarded to the active backend; the backend's answer (including a 403 on a bad verify token) is relayed unchanged; a backend that is down gives 502 so Meta retries |
-| `GET /` | anyone | control page: current mode, when/who changed it, a Google sign-in button, the two flip buttons |
-| `GET /api/mode` | anyone | read-only status (hosts only, never URLs with secrets) |
+| `GET/POST /webhook` | Meta | forwarded to the active backend. A refusal keeps its **status** (Meta retries on 5xx) but gets one uniform body (`rejected`), so a stranger probing it cannot tell which product is live; a backend that is down gives 502 |
+| `GET /` | anyone | a **public landing page** (what the project is + a Google sign-in button). It contains no mode, hostnames, webhook URL, e-mail or timestamps: the control panel is only revealed in the browser after a successful sign-in |
+| `GET /health` | anyone | liveness only: `{"status":"ok"}` |
+| `GET /api/mode` | signed-in admin | the status (mode, targets, who/when last changed, webhook URL). Anonymous callers get 401, other Google accounts 403, and guessing is rate-limited |
 | `POST /api/mode`, `POST /api/probe` | signed-in admin | flip the switch / check both backends without side effects |
 
 ## Who may flip it: "Sign in with Google"

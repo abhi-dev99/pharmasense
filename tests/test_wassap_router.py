@@ -126,8 +126,12 @@ def flip(rt, mode, token=None, ip="9.9.9.9"):
 
 
 # ------------------------------------------------------------------ the mode
+def status(rt, token=None, ip="9.9.9.9"):
+    return rt.handler(ev("GET", "/api/mode", headers=bearer(token), ip=ip), None)
+
+
 def test_default_mode_is_munim_and_is_created_safely(rt):
-    r = rt.handler(ev("GET", "/api/mode"), None)
+    r = status(rt)
     j = json.loads(r["body"])
     assert r["statusCode"] == 200 and j["mode"] == "munim" and j["webhook"] == "https://wassap.munim.online/webhook"
     assert rt.ssm.store["/wassap/mode"] == "munim"                      # lazily created with the safe default
@@ -136,7 +140,7 @@ def test_default_mode_is_munim_and_is_created_safely(rt):
 
 def test_corrupt_parameter_fails_back_to_munim(rt):
     rt.ssm.store["/wassap/mode"] = "something-else"
-    assert json.loads(rt.handler(ev("GET", "/api/mode"), None)["body"])["mode"] == "munim"
+    assert json.loads(status(rt)["body"])["mode"] == "munim"
 
 
 # ------------------------------------------------------------------ forwarding
@@ -166,7 +170,8 @@ def test_verification_handshake_keeps_its_query_string_and_the_backends_answer(r
     assert rt.sent[0]["url"] == MUNIM + "?" + qs and rt.sent[0]["data"] is None and r["body"] == "987654"
     rt.plan["exc"] = urllib.error.HTTPError(MUNIM, 403, "Forbidden", {"Content-Type": "text/plain"}, io.BytesIO(b"Verification failed"))
     r = rt.handler(ev("GET", "/webhook", qs="hub.verify_token=wrong"), None)
-    assert r["statusCode"] == 403 and r["body"] == "Verification failed"                    # a backend's refusal is relayed, not hidden
+    assert r["statusCode"] == 403 and r["body"] == "rejected"                               # the STATUS is relayed (Meta retries on 5xx) but not the backend's wording
+    assert "Verification failed" not in json.dumps(r)                                       # so the answer cannot fingerprint which product is live
 
 
 def test_backend_down_returns_5xx_so_meta_retries(rt):
@@ -184,7 +189,7 @@ def test_flip_requires_a_google_sign_in(rt):
     assert rt.handler(ev("POST", "/api/mode", '{"mode":"pharmasense"}'), None)["statusCode"] == 401
     assert flip(rt, "pharmasense", token="not.a.jwt")["statusCode"] == 401
     assert rt.ssm.puts == []                                                                # nothing was written by a refused flip
-    assert json.loads(rt.handler(ev("GET", "/api/mode"), None)["body"])["mode"] == "munim"
+    assert json.loads(status(rt)["body"])["mode"] == "munim"
 
 
 def test_allowed_google_account_can_flip_and_is_recorded_as_the_actor(rt):
@@ -260,11 +265,11 @@ def test_if_google_keys_cannot_be_fetched_nobody_can_flip(rt):
     assert rt.ssm.puts == []
 
 
-def test_without_a_client_id_the_switch_is_read_only(rt, monkeypatch):
+def test_without_a_client_id_nobody_can_flip_or_read_the_status(rt, monkeypatch):
     monkeypatch.setattr(router, "GOOGLE_CLIENT_ID", "")
     assert flip(rt, "pharmasense")["statusCode"] == 503
-    j = json.loads(rt.handler(ev("GET", "/api/mode"), None)["body"])
-    assert j["auth"] == "not_configured" and j["mode"] == "munim"            # still readable, still routing
+    assert status(rt)["statusCode"] == 503                                   # closed, not public: the webhook still routes by the stored mode
+    assert rt.handler(ev("POST", "/webhook", "{}", {"x-hub-signature-256": "s"}), None)["statusCode"] == 200
 
 
 def test_an_empty_admin_list_means_nobody_can_flip(rt, monkeypatch):
@@ -316,14 +321,42 @@ def test_probe_is_protected_and_uses_a_deliberately_wrong_verify_token(rt):
 
 
 # ------------------------------------------------------------------ page & hygiene
-def test_control_page_and_security_headers(rt):
+def test_homepage_is_a_public_landing_with_a_sign_in_and_nothing_else(rt):
+    # make the state as revealing as it can be, then prove none of it reaches an anonymous visitor
+    rt.ssm.store["/wassap/mode"] = "pharmasense"
+    rt.ssm.store["/wassap/mode_changed"] = json.dumps({"at": "2026-01-01T00:00:00Z", "by": "owner@example.com", "from": "munim", "to": "pharmasense"})
     r = rt.handler(ev("GET", "/"), None)
-    assert r["statusCode"] == 200 and "Route to Munim" in r["body"] and "Route to Pharmasense" in r["body"]
-    assert "https://wassap.munim.online/webhook" in r["body"] and r["headers"]["x-frame-options"] == "DENY"
-    assert "connect-src 'self'" in r["headers"]["content-security-policy"] and r["headers"]["cache-control"] == "no-store"
-    assert "https://accounts.google.com/gsi/client" in r["body"] and CLIENT_ID in r["body"]    # the Google button, with our public client id
+    body = r["body"]
+    assert r["statusCode"] == 200 and "accounts.google.com/gsi/client" in body
+    for secret in ("munim.example", "pharma.example", "owner@example.com", "2026-01-01", MUNIM, PHARMA, "wassap.munim.online/webhook", "ADMIN", "arn:aws"):
+        assert secret not in body, f"{secret!r} leaked to an anonymous visitor"
+    assert 'id="panel" hidden' in body and 'id="gate"' in body                     # the control panel markup starts hidden
+    assert r["headers"]["x-frame-options"] == "DENY" and r["headers"]["cache-control"] == "no-store"
+    assert "connect-src 'self'" in r["headers"]["content-security-policy"]
+    assert "https://accounts.google.com/gsi/client" in body and CLIENT_ID in body                # the Google button, with our public client id
     assert "https://accounts.google.com/gsi/client" in r["headers"]["content-security-policy"]
-    assert "__GOOGLE_CLIENT_ID__" not in r["body"] and "__HOST__" not in r["body"]
+    assert "__GOOGLE_CLIENT_ID__" not in body and "__HOST__" not in body and "noindex" in body
+
+
+def test_status_api_is_closed_to_anonymous_and_to_other_google_accounts(rt):
+    anon = rt.handler(ev("GET", "/api/mode"), None)
+    assert anon["statusCode"] == 401 and "munim.example" not in anon["body"] and "mode" not in json.loads(anon["body"])
+    other = status(rt, token=google_token(email="stranger@example.com"))
+    assert other["statusCode"] == 403 and "munim.example" not in other["body"] and "pharma.example" not in other["body"]
+    ok = status(rt)
+    assert ok["statusCode"] == 200 and json.loads(ok["body"])["targets"] == {"munim": "munim.example", "pharmasense": "pharma.example"}
+
+
+def test_guessing_tokens_against_the_status_api_is_rate_limited_too(rt):
+    for _ in range(8):
+        assert status(rt, token="guess", ip="4.4.4.4")["statusCode"] == 401
+    assert status(rt, ip="4.4.4.4")["statusCode"] == 429
+    assert status(rt, ip="3.3.3.3")["statusCode"] == 200
+
+
+def test_health_is_liveness_only(rt):
+    r = rt.handler(ev("GET", "/health"), None)
+    assert r["statusCode"] == 200 and json.loads(r["body"]) == {"status": "ok"}              # never the mode or the targets
 
 
 def test_a_malformed_client_id_is_never_injected_into_the_page(rt, monkeypatch):

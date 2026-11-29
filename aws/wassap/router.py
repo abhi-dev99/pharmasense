@@ -219,11 +219,15 @@ def forward(event: dict, target_url: str, method: str) -> dict:
     try:
         with _urlopen(req, FORWARD_TIMEOUT) as r:
             status, body, ctype = r.status, r.read(), r.headers.get("Content-Type", "text/plain")
-    except urllib.error.HTTPError as e:                     # the backend answered (e.g. 403 bad signature): relay it faithfully
-        status, body, ctype = e.code, e.read(), e.headers.get("Content-Type", "text/plain") if e.headers else "text/plain"
+    except urllib.error.HTTPError as e:
+        # The backend refused (e.g. 403 bad verify token / signature). Relay the STATUS faithfully (Meta retries on 5xx), but with one uniform
+        # body: each product words its refusal differently, so relaying it would tell a stranger which product is currently live.
+        return {"statusCode": e.code, "headers": {"content-type": "text/plain", "cache-control": "no-store"}, "body": "rejected", "isBase64Encoded": False}
     except Exception:
         logger.exception("backend unreachable")
         return _json(502, {"error": "backend unreachable"})  # Meta retries a non-2xx
+    if status >= 400:                                         # a 4xx/5xx that urllib did not raise (rare): same uniform wording
+        return {"statusCode": status, "headers": {"content-type": "text/plain", "cache-control": "no-store"}, "body": "rejected", "isBase64Encoded": False}
     return {"statusCode": status, "headers": {"content-type": ctype}, "body": body.decode("utf-8", "replace"), "isBase64Encoded": False}
 
 
@@ -234,7 +238,7 @@ def _json(status: int, payload: dict) -> dict:
 
 def _page() -> dict:
     cid = GOOGLE_CLIENT_ID if _CLIENT_ID_OK.match(GOOGLE_CLIENT_ID or "-") and GOOGLE_CLIENT_ID else ""
-    html = PAGE.replace("__HOST__", PUBLIC_HOST).replace("__GOOGLE_CLIENT_ID__", cid)
+    html = PAGE.replace("__GOOGLE_CLIENT_ID__", cid)
     return {"statusCode": 200, "isBase64Encoded": False, "body": html, "headers": {
         "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY", "x-content-type-options": "nosniff",
         "referrer-policy": "no-referrer",
@@ -290,9 +294,10 @@ def handler(event, context):
     if path == "/" and method == "GET":
         return _page()
     if path == "/health" and method == "GET":
-        return _json(200, {"status": "ok", "mode": get_mode()})
+        return _json(200, {"status": "ok"})                                     # liveness only: never the mode or the targets
     if path == "/api/mode" and method == "GET":
-        return _json(200, status_payload())
+        ok, code, msg, _ = _authorised(event, ip)                                # the status (mode, targets, who/when) is for the admin only
+        return _json(200, status_payload()) if ok else _json(code, {"error": msg})
     if path == "/api/mode" and method == "POST":
         ok, code, msg, email = _authorised(event, ip)
         if not ok:
@@ -312,53 +317,90 @@ def handler(event, context):
 
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>wassap · WhatsApp switch</title>
+<title>wassap</title><meta name="robots" content="noindex,nofollow">
 <style>
-:root{--bg:#fafafa;--fg:#111;--mut:#666;--card:#fff;--line:#e5e5e5;--ok:#047857;--warn:#b45309;--accent:#111}
-@media (prefers-color-scheme:dark){:root{--bg:#0e0e0e;--fg:#f2f2f2;--mut:#9a9a9a;--card:#171717;--line:#2a2a2a;--ok:#34d399;--warn:#fbbf24;--accent:#f2f2f2}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:640px;margin:0 auto;padding:40px 16px}h1{font-size:22px;margin:0 0 4px}p.sub{color:var(--mut);margin:0 0 24px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+:root{--bg:#fafaf9;--fg:#141414;--mut:#6b6b6b;--card:#fff;--line:#e7e5e4;--ok:#047857;--accent:#141414;--tint:#f0efed}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0d0d;--fg:#f3f3f2;--mut:#9b9b9b;--card:#171717;--line:#272727;--ok:#34d399;--accent:#f3f3f2;--tint:#1e1e1e}}
+[hidden]{display:none!important}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:56px 20px 40px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.01em}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 5px var(--tint)}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.025em;margin:28px 0 12px}
+p.lead{color:var(--mut);font-size:18px;margin:0 0 32px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid .card h3{margin:0 0 6px;font-size:15px}.grid .card p{margin:0;color:var(--mut);font-size:14px}
 .mode{font-size:34px;font-weight:700;letter-spacing:-.02em}.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-left:8px;vertical-align:middle}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--accent);padding:14px 10px;cursor:pointer;background:var(--accent);color:var(--bg)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--accent);padding:13px 10px;cursor:pointer;background:var(--accent);color:var(--bg)}
 button.alt{background:transparent;color:var(--fg)}button[disabled]{opacity:.45;cursor:default}
-input{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);margin:8px 0 16px}
-code{font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all}.mut{color:var(--mut);font-size:14px}#msg{min-height:22px;font-size:14px}.ok{color:var(--ok)}.bad{color:#dc2626}
-@media(max-width:480px){.row{grid-template-columns:1fr}}
+code{font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all}.mut{color:var(--mut);font-size:14px}
+#msg,#gate-msg{min-height:22px;font-size:14px;margin:10px 0 0}.ok{color:var(--ok)}.bad{color:#dc2626}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.link{background:none;border:0;color:var(--mut);padding:4px 0;font-weight:500;text-decoration:underline}
+footer{margin-top:36px;color:var(--mut);font-size:13px}
+@media(max-width:560px){.grid,.row{grid-template-columns:1fr}h1{font-size:28px}}
 </style></head><body><main>
-<h1>wassap</h1><p class="sub">Which product receives WhatsApp messages sent to this number.</p>
-<div class="card"><div class="mut">Currently routing to</div><div><span class="mode" id="mode">…</span><span class="badge" id="when"></span></div>
-<p class="mut" id="targets"></p></div>
-<div class="card"><div class="mut" id="who">Sign in with the Google account that is allowed to change the switch.</div>
-<div id="signin" style="margin:12px 0 16px"></div>
+<div class="logo"><span class="dot"></span>wassap</div>
+<h1>One WhatsApp front door for two small projects.</h1>
+<p class="lead">A tiny router: one number, one webhook, and a switch that decides which project gets the messages.</p>
+<div class="grid">
+<div class="card"><h3>One number</h3><p>Everything sent to the shared WhatsApp number lands here first.</p></div>
+<div class="card"><h3>Passed along untouched</h3><p>Requests are forwarded as they came in, so each project still checks Meta's signature itself.</p></div>
+<div class="card"><h3>Owner-only switch</h3><p>Only the owner, signed in with Google, can change where messages go.</p></div>
+</div>
+
+<section class="card" id="gate">
+<div style="font-weight:600">Owner sign-in</div>
+<p class="mut" style="margin:4px 0 14px">Sign in with Google to open the control panel.</p>
+<div id="signin"></div><p id="gate-msg" class="mut"></p>
+</section>
+
+<section class="card" id="panel" hidden>
+<div class="top"><div class="mut" id="who"></div><button class="link" id="signout">Sign out</button></div>
+<div class="mut" style="margin-top:14px">Currently routing to</div>
+<div><span class="mode" id="mode">…</span><span class="badge" id="when"></span></div>
+<p class="mut" id="targets" style="margin:6px 0 0"></p>
 <div class="row"><button id="b-munim" disabled>Route to Munim</button><button id="b-pharmasense" class="alt" disabled>Route to Pharmasense</button></div>
-<p id="msg"></p><button id="probe" class="alt" style="margin-top:4px;width:100%" disabled>Check both backends</button></div>
-<div class="card"><div class="mut">Webhook URL to register in Meta (WhatsApp → Configuration)</div><code>https://__HOST__/webhook</code>
-<p class="mut">Messages are forwarded unchanged, so each product still verifies Meta's signature itself.</p></div>
+<p id="msg"></p><button id="probe" class="alt" style="width:100%">Check both backends</button>
+<div class="mut" style="margin-top:18px">Webhook URL registered with Meta</div><code id="hook"></code>
+</section>
+<footer>A mini project · runs on AWS</footer>
+
 <script src="https://accounts.google.com/gsi/client" async defer onload="initGsi()"></script>
 <script>
 const CLIENT_ID="__GOOGLE_CLIENT_ID__";
-const $=id=>document.getElementById(id);let mode=null,idToken=null;
+const $=id=>document.getElementById(id);let idToken=null,timer=null;
 const name=m=>m==='munim'?'Munim':'Pharmasense';
+const msg=(t,c)=>{$('msg').textContent=t||'';$('msg').className=c||'';};
 function claims(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));}catch(e){return null;}}
-function paint(s){mode=s.mode;$('mode').textContent=name(s.mode);
+function view(authed){$('gate').hidden=authed;$('panel').hidden=!authed;}
+function paint(s){$('mode').textContent=name(s.mode);$('hook').textContent=s.webhook||'';
  $('when').textContent=s.changed&&s.changed.at?('changed '+s.changed.at.replace('T',' ').replace('Z',' UTC')+(s.changed.by?' by '+s.changed.by:'')):'';
  $('targets').textContent='Munim → '+(s.targets.munim||'not set')+'   ·   Pharmasense → '+(s.targets.pharmasense||'not set');
- for(const m of ['munim','pharmasense'])$('b-'+m).disabled=!idToken||s.mode===m;$('probe').disabled=!idToken;}
-async function load(){try{const r=await fetch('/api/mode');paint(await r.json());}catch(e){$('msg').textContent='Could not load status.';$('msg').className='bad';}}
-function signedOut(why){idToken=null;$('who').textContent=why||'Sign in with the Google account that is allowed to change the switch.';load();}
-async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+idToken},body:JSON.stringify(body||{})});
- if(r.status===401){signedOut('Your Google sign-in expired. Please sign in again.');}return r;}
+ for(const m of ['munim','pharmasense'])$('b-'+m).disabled=s.mode===m;}
+function signOut(why){idToken=null;clearInterval(timer);timer=null;view(false);$('gate-msg').textContent=why||'';$('gate-msg').className=why?'bad':'mut';
+ $('mode').textContent='…';$('targets').textContent='';$('hook').textContent='';$('when').textContent='';msg('');
+ try{google.accounts.id.disableAutoSelect();}catch(e){}}
+async function api(path,opts){const r=await fetch(path,{...(opts||{}),headers:{...((opts&&opts.headers)||{}),authorization:'Bearer '+idToken}});
+ if(r.status===401)signOut('Your Google sign-in expired. Please sign in again.');return r;}
+async function load(){if(!idToken)return;
+ try{const r=await api('/api/mode');
+  if(r.status===401)return;
+  if(!r.ok){const j=await r.json().catch(()=>({}));signOut(j.error||'Could not open the control panel.');return;}
+  paint(await r.json());view(true);}catch(e){msg('Could not load status.','bad');}}
 function initGsi(){
- if(!CLIENT_ID){$('signin').textContent='Google sign-in is not configured yet.';$('signin').className='mut';return;}
- google.accounts.id.initialize({client_id:CLIENT_ID,callback:resp=>{idToken=resp.credential;const c=claims(idToken);$('who').textContent='Signed in as '+(c&&c.email?c.email:'(unknown)');$('msg').textContent='';load();}});
+ if(!CLIENT_ID){$('signin').textContent='Owner sign-in is not set up yet.';$('signin').className='mut';return;}
+ google.accounts.id.initialize({client_id:CLIENT_ID,callback:async resp=>{idToken=resp.credential;const c=claims(idToken);$('who').textContent=c&&c.email?'Signed in as '+c.email:'';
+  $('gate-msg').textContent='';await load();if(idToken&&!timer)timer=setInterval(load,15000);}});
  google.accounts.id.renderButton($('signin'),{theme:'outline',size:'large',text:'signin_with',shape:'rectangular'});}
+$('signout').onclick=()=>signOut('');
 for(const m of ['munim','pharmasense'])$('b-'+m).onclick=async()=>{
  if(!confirm('Route ALL WhatsApp messages to '+name(m)+'?'))return;
- $('msg').textContent='Switching…';$('msg').className='';const r=await post('/api/mode',{mode:m});const j=await r.json();
- if(r.ok){paint(j);$('msg').textContent='Now routing to '+name(m)+'.';$('msg').className='ok';}else{$('msg').textContent=j.error||'Failed';$('msg').className='bad';}};
-$('probe').onclick=async()=>{$('msg').textContent='Checking…';$('msg').className='';const r=await post('/api/probe');const j=await r.json();
- if(!r.ok){$('msg').textContent=j.error;$('msg').className='bad';return;}
- $('msg').textContent=Object.entries(j.probe).map(([k,v])=>k+': '+v.detail).join('   |   ');$('msg').className='ok';};
-load();setInterval(load,15000);
+ msg('Switching…');const r=await api('/api/mode',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode:m})});
+ if(r.status===401)return;const j=await r.json();
+ if(r.ok){paint(j);msg('Now routing to '+name(m)+'.','ok');}else{msg(j.error||'Failed','bad');}};
+$('probe').onclick=async()=>{msg('Checking…');const r=await api('/api/probe',{method:'POST'});if(r.status===401)return;const j=await r.json();
+ if(!r.ok){msg(j.error,'bad');return;}
+ msg(Object.entries(j.probe).map(([k,v])=>k+': '+v.detail).join('   |   '),'ok');};
 </script></main></body></html>"""
