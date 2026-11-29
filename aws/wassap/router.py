@@ -247,31 +247,39 @@ def _page() -> dict:
                                    "connect-src 'self' https://accounts.google.com/gsi/; img-src https://*.googleusercontent.com data:; base-uri 'none'; form-action 'none'"}}
 
 
+def name_of(mode: str) -> str:
+    return "Munim" if mode == "munim" else "Pharmasense"
+
+
 def status_payload() -> dict:
     return {"mode": get_mode(), "modes": list(MODES), "changed": get_changed(), "webhook": f"https://{PUBLIC_HOST}/webhook",
             "auth": "google" if GOOGLE_CLIENT_ID else "not_configured",
             "targets": {k: (v.split("//", 1)[-1].split("/", 1)[0] if v else None) for k, v in TARGETS.items()}}
 
 
+def _probe_one(url: str) -> dict:
+    """Side-effect-free reachability check: a GET with a deliberately WRONG verify token. An open webhook answers 403; 404 = its webhook is closed."""
+    if not url:
+        return {"reachable": False, "open": False, "detail": "no URL configured"}
+    req = urllib.request.Request(url + "?hub.mode=subscribe&hub.verify_token=wassap-probe&hub.challenge=probe", method="GET")
+    try:
+        with _urlopen(req, 8) as r:
+            code = r.status
+    except urllib.error.HTTPError as e:
+        code = e.code
+    except Exception as exc:
+        return {"reachable": False, "open": False, "detail": exc.__class__.__name__}
+    return {"reachable": True, "status": code, "open": code in (200, 403),
+            "detail": {403: "webhook is up and rejected the wrong verify token (expected)", 404: "reachable, but its WhatsApp webhook is closed"}.get(code, f"HTTP {code}")}
+
+
 def probe() -> dict:
-    """Side-effect-free reachability check: a deliberately WRONG verify token. A reachable webhook answers 403 (or 404 if closed)."""
-    out = {}
-    for name, url in TARGETS.items():
-        if not url:
-            out[name] = {"reachable": False, "detail": "no URL configured"}
-            continue
-        req = urllib.request.Request(url + "?hub.mode=subscribe&hub.verify_token=wassap-probe&hub.challenge=probe", method="GET")
-        try:
-            with _urlopen(req, 8) as r:
-                code = r.status
-        except urllib.error.HTTPError as e:
-            code = e.code
-        except Exception as exc:
-            out[name] = {"reachable": False, "detail": exc.__class__.__name__}
-            continue
-        out[name] = {"reachable": True, "status": code,
-                     "detail": {403: "webhook is up and rejected the wrong verify token (expected)", 404: "reachable, but its WhatsApp webhook is closed"}.get(code, f"HTTP {code}")}
-    return out
+    return {name: _probe_one(url) for name, url in TARGETS.items()}
+
+
+def _unavailable(res: dict) -> bool:
+    """A backend that cannot take the message at all (closed webhook, unreachable, erroring), as opposed to one that refused it (403)."""
+    return res["statusCode"] == 404 or res["statusCode"] >= 500
 
 
 # ---------------------------------------------------------------------- entry point
@@ -290,6 +298,11 @@ def handler(event, context):
             return _json(503, {"error": f"no webhook URL configured for {mode}"})
         res = forward(event, target, method)
         logger.info("webhook %s -> %s: %s", method, mode, res["statusCode"])           # shape only, never content
+        if mode != "munim" and _unavailable(res) and TARGETS.get("munim"):
+            # FAIL SAFE: the shared number also serves Munim's real traders. If the demo backend is down, closed or erroring, hand the same
+            # request to Munim (the resting default) instead of dropping it. The switch itself stays where it is; flipping back is one click.
+            res = forward(event, TARGETS["munim"], method)
+            logger.warning("webhook %s -> %s unavailable; FAILED OVER to munim: %s", method, mode, res["statusCode"])
         return res
     if path == "/" and method == "GET":
         return _page()
@@ -308,6 +321,10 @@ def handler(event, context):
             wanted = None
         if wanted not in MODES:
             return _json(400, {"error": f"mode must be one of {', '.join(MODES)}"})
+        if wanted != "munim" and wanted != get_mode():
+            live = _probe_one(TARGETS.get(wanted, ""))                       # never switch the shared number to a backend that cannot take it
+            if not live["open"]:
+                return _json(409, {"error": f"{name_of(wanted)} is not accepting WhatsApp right now ({live['detail']}). Nothing was changed."})
         meta = set_mode(wanted, email) if wanted != get_mode() else {"from": wanted, "to": wanted, "at": None, "by": None}
         return _json(200, {**status_payload(), "result": meta})
     if path == "/api/probe" and method == "POST":
@@ -323,14 +340,11 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=
 @media (prefers-color-scheme:dark){:root{--bg:#0d0d0d;--fg:#f3f3f2;--mut:#9b9b9b;--card:#171717;--line:#272727;--ok:#34d399;--accent:#f3f3f2;--tint:#1e1e1e}}
 [hidden]{display:none!important}*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:680px;margin:0 auto;padding:56px 20px 40px}
+main{max-width:440px;margin:0 auto;padding:96px 20px 40px}
 .logo{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.01em}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 5px var(--tint)}
-h1{font-size:34px;line-height:1.15;letter-spacing:-.025em;margin:28px 0 12px}
-p.lead{color:var(--mut);font-size:18px;margin:0 0 32px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 28px}
+p.lead{color:var(--mut);margin:14px 0 28px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.grid .card h3{margin:0 0 6px;font-size:15px}.grid .card p{margin:0;color:var(--mut);font-size:14px}
 .mode{font-size:34px;font-weight:700;letter-spacing:-.02em}.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-left:8px;vertical-align:middle}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--accent);padding:13px 10px;cursor:pointer;background:var(--accent);color:var(--bg)}
@@ -339,20 +353,12 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-al
 #msg,#gate-msg{min-height:22px;font-size:14px;margin:10px 0 0}.ok{color:var(--ok)}.bad{color:#dc2626}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}.link{background:none;border:0;color:var(--mut);padding:4px 0;font-weight:500;text-decoration:underline}
 footer{margin-top:36px;color:var(--mut);font-size:13px}
-@media(max-width:560px){.grid,.row{grid-template-columns:1fr}h1{font-size:28px}}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
 </style></head><body><main>
 <div class="logo"><span class="dot"></span>wassap</div>
-<h1>One WhatsApp front door for two small projects.</h1>
-<p class="lead">A tiny router: one number, one webhook, and a switch that decides which project gets the messages.</p>
-<div class="grid">
-<div class="card"><h3>One number</h3><p>Everything sent to the shared WhatsApp number lands here first.</p></div>
-<div class="card"><h3>Passed along untouched</h3><p>Requests are forwarded as they came in, so each project still checks Meta's signature itself.</p></div>
-<div class="card"><h3>Owner-only switch</h3><p>Only the owner, signed in with Google, can change where messages go.</p></div>
-</div>
+<p class="lead">WhatsApp routing for Munim and Pharmasense.</p>
 
 <section class="card" id="gate">
-<div style="font-weight:600">Owner sign-in</div>
-<p class="mut" style="margin:4px 0 14px">Sign in with Google to open the control panel.</p>
 <div id="signin"></div><p id="gate-msg" class="mut"></p>
 </section>
 
@@ -365,7 +371,7 @@ footer{margin-top:36px;color:var(--mut);font-size:13px}
 <p id="msg"></p><button id="probe" class="alt" style="width:100%">Check both backends</button>
 <div class="mut" style="margin-top:18px">Webhook URL registered with Meta</div><code id="hook"></code>
 </section>
-<footer>A mini project · runs on AWS</footer>
+<footer>Owner access only.</footer>
 
 <script src="https://accounts.google.com/gsi/client" async defer onload="initGsi()"></script>
 <script>

@@ -95,13 +95,18 @@ def rt(monkeypatch):
     ssm = FakeSSM()
     router.configure(ssm=ssm)
     sent = []
-    plan = {"response": FakeResponse(), "exc": None, "jwks": [jwk(KEY, "k1")], "jwks_fetches": 0}
+    plan = {"response": FakeResponse(), "exc": None, "jwks": [jwk(KEY, "k1")], "jwks_fetches": 0, "by_url": {}}
 
     def fake_urlopen(req, timeout):
         if req.full_url == JWKS_URL:
             plan["jwks_fetches"] += 1
             return FakeResponse(200, json.dumps({"keys": plan["jwks"]}).encode(), "application/json")
         sent.append({"url": req.full_url, "method": req.get_method(), "data": req.data, "headers": {k.lower(): v for k, v in req.header_items()}})
+        for prefix, (resp, exc) in plan["by_url"].items():                  # per-backend behaviour, e.g. Pharmasense down while Munim is fine
+            if req.full_url.startswith(prefix):
+                if exc:
+                    raise exc
+                return resp
         if plan["exc"]:
             raise plan["exc"]
         return plan["response"]
@@ -369,3 +374,62 @@ def test_unknown_paths_and_methods(rt):
     assert rt.handler(ev("DELETE", "/webhook"), None)["statusCode"] == 405
     assert rt.handler(ev("GET", "/health"), None)["statusCode"] == 200
     assert rt.handler(ev("GET", "/webhook/"), None)["statusCode"] == 200            # trailing slash tolerated
+
+
+# ------------------------------------------------------------------ safety nets: flip guard + failover
+def closed(url):
+    return urllib.error.HTTPError(url, 404, "Not Found", {}, io.BytesIO(b"nope"))
+
+
+def test_flip_to_pharmasense_is_refused_while_its_webhook_is_closed_and_nothing_changes(rt):
+    rt.plan["by_url"][PHARMA] = (None, closed(PHARMA))
+    r = flip(rt, "pharmasense")
+    assert r["statusCode"] == 409 and "not accepting WhatsApp" in json.loads(r["body"])["error"]
+    assert all(v != "pharmasense" for _, v in rt.ssm.puts) and json.loads(status(rt)["body"])["mode"] == "munim"
+
+
+def test_flip_to_pharmasense_is_refused_when_it_is_unreachable(rt):
+    rt.plan["by_url"][PHARMA] = (None, TimeoutError("down"))
+    assert flip(rt, "pharmasense")["statusCode"] == 409 and all(v != "pharmasense" for _, v in rt.ssm.puts)
+
+
+def test_flip_to_pharmasense_is_allowed_when_its_webhook_is_open_and_flip_back_never_needs_a_probe(rt):
+    rt.plan["by_url"][PHARMA] = (None, urllib.error.HTTPError(PHARMA, 403, "Forbidden", {}, io.BytesIO(b"x")))   # open: rejects the wrong probe token
+    assert flip(rt, "pharmasense")["statusCode"] == 200
+    rt.plan["by_url"][PHARMA] = (None, TimeoutError("now down"))
+    assert flip(rt, "munim")["statusCode"] == 200                                    # returning to Munim must always work, even if Pharmasense is down
+
+
+def test_when_pharmasense_is_down_the_same_request_fails_over_to_munim(rt):
+    flip(rt, "pharmasense")
+    rt.sent.clear()
+    rt.plan["by_url"][PHARMA] = (None, TimeoutError("down"))
+    rt.plan["by_url"][MUNIM] = (FakeResponse(200, b"EVENT_RECEIVED"), None)
+    body = '{"entry":[]}'
+    r = rt.handler(ev("POST", "/webhook", body, {"x-hub-signature-256": "sha256=ab", "content-type": "application/json"}), None)
+    assert [u["url"] for u in rt.sent] == [PHARMA, MUNIM] and rt.sent[1]["data"] == body.encode()   # same bytes, same signature
+    assert r["statusCode"] == 200 and r["body"] == "EVENT_RECEIVED"
+    assert json.loads(status(rt)["body"])["mode"] == "pharmasense"                   # the switch itself is untouched; only this request was rescued
+
+
+@pytest.mark.parametrize("pharma_answer", [closed(PHARMA), urllib.error.HTTPError(PHARMA, 500, "err", {}, io.BytesIO(b"x")), urllib.error.HTTPError(PHARMA, 503, "err", {}, io.BytesIO(b"x"))])
+def test_a_closed_or_erroring_pharmasense_also_fails_over(rt, pharma_answer):
+    flip(rt, "pharmasense")
+    rt.sent.clear()
+    rt.plan["by_url"][PHARMA] = (None, pharma_answer)
+    rt.plan["by_url"][MUNIM] = (FakeResponse(200, b"ok"), None)
+    assert rt.handler(ev("POST", "/webhook", "{}", {"x-hub-signature-256": "s"}), None)["statusCode"] == 200 and rt.sent[-1]["url"] == MUNIM
+
+
+def test_a_refusal_is_not_an_outage_no_failover_on_a_bad_signature(rt):
+    flip(rt, "pharmasense")
+    rt.sent.clear()
+    rt.plan["by_url"][PHARMA] = (None, urllib.error.HTTPError(PHARMA, 403, "Forbidden", {}, io.BytesIO(b"bad sig")))
+    r = rt.handler(ev("POST", "/webhook", "{}", {"x-hub-signature-256": "forged"}), None)
+    assert r["statusCode"] == 403 and [u["url"] for u in rt.sent] == [PHARMA]        # Munim never sees a forged request that Pharmasense rejected
+
+
+def test_no_failover_loop_when_munim_itself_is_down(rt):
+    rt.plan["by_url"][MUNIM] = (None, TimeoutError("down"))
+    r = rt.handler(ev("POST", "/webhook", "{}", {"x-hub-signature-256": "s"}), None)
+    assert r["statusCode"] == 502 and len(rt.sent) == 1                               # in munim mode there is nowhere to fail over to; Meta retries

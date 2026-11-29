@@ -321,7 +321,9 @@ def test_the_switch_is_cached_briefly_and_a_flip_is_seen_after_the_ttl(monkeypat
 def test_the_webhook_and_health_follow_the_switch(client, follow, cfg):
     cfg(whatsapp_provider="wassap", wassap_mode_param="/wassap/mode", meta_verify_token="vt", meta_app_secret="appsecret")
     follow("munim")
-    assert client.get("/api/v1/whatsapp/webhook").status_code == 404                       # not ours while routed to Munim
+    assert client.post("/api/v1/whatsapp/webhook", content=b"{}").status_code == 404        # messages are not ours while routed to Munim
+    assert client.get("/api/v1/whatsapp/webhook", params={"hub.mode": "subscribe", "hub.verify_token": "wassap-probe", "hub.challenge": "C"}).status_code == 403
+    #   ^ but the handshake/probe answers (403 = armed, wrong token), so the router can confirm we are reachable BEFORE it flips traffic to us
     h = client.get("/health").json()
     assert h["whatsapp_provider"] == "munim" and h["whatsapp_setting"] == "wassap"
     follow("pharmasense")
@@ -338,3 +340,22 @@ def test_orders_use_the_allow_list_whenever_the_effective_provider_is_real(clien
     assert client.post("/api/v1/orders/create", headers=headers, json=body).status_code == 200
     follow("pharmasense")                                                                  # real provider and the number is not allowed
     assert client.post("/api/v1/orders/create", headers=headers, json=body).status_code == 400
+
+
+def test_following_the_router_the_handshake_is_answered_but_messages_are_not_until_the_switch_says_so(client, follow, cfg):
+    cfg(whatsapp_provider="wassap", wassap_mode_param="/wassap/mode", meta_verify_token="vt", meta_app_secret="appsecret")
+    follow("munim")
+    good = {"hub.mode": "subscribe", "hub.verify_token": "vt", "hub.challenge": "CHAL"}
+    assert client.get("/api/v1/whatsapp/webhook", params=good).text == "CHAL"                     # handshake only: echoes a challenge, nothing else
+    body = _payload(_wamid(), "approve")
+    signed = {"x-hub-signature-256": _sig("appsecret", body)}
+    assert client.post("/api/v1/whatsapp/webhook", content=body, headers=signed).status_code == 404   # a validly signed message is still refused: not active
+    follow("pharmasense")
+    assert client.post("/api/v1/whatsapp/webhook", content=body, headers=signed).status_code == 200   # active: processed
+
+
+def test_a_deployment_on_mock_or_munim_answers_neither(client, cfg):
+    for setting in ("mock", "munim"):
+        cfg(whatsapp_provider=setting)
+        assert client.get("/api/v1/whatsapp/webhook", params={"hub.mode": "subscribe", "hub.verify_token": "x", "hub.challenge": "C"}).status_code == 404
+        assert client.post("/api/v1/whatsapp/webhook", content=b"{}").status_code == 404

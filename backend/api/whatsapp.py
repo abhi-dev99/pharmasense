@@ -22,14 +22,25 @@ log = logging.getLogger("pharmasense.whatsapp.api")
 router = APIRouter(prefix="/whatsapp", tags=["whatsapp"])
 
 
-def _require_own_webhook() -> None:
-    if effective_provider_name() != "pharmasense":
-        raise HTTPException(404, "This deployment does not own the Meta webhook right now (the WhatsApp provider in force is not 'pharmasense')")
+def _require_own_webhook(*, messages: bool) -> None:
+    """Two different questions.
+
+    * GET (Meta's verify handshake, and the wassap router's pre-flip liveness probe): answered whenever this deployment is MEANT to own the
+      webhook, i.e. it is set to 'pharmasense' or is following the router ('wassap'). It only ever echoes a challenge to the right verify
+      token, so it is harmless, and it lets the router confirm we are reachable BEFORE it switches traffic to us.
+    * POST (real messages): processed only while we are the ACTIVE provider right now; otherwise 404 and the router fails over to Munim.
+    """
+    setting = (get_settings().whatsapp_provider or "").lower()
+    if messages:
+        if effective_provider_name() != "pharmasense":
+            raise HTTPException(404, "This deployment does not own the Meta webhook right now (the WhatsApp provider in force is not 'pharmasense')")
+    elif setting not in ("pharmasense", "wassap"):
+        raise HTTPException(404, "This deployment does not own the Meta webhook (WHATSAPP_PROVIDER is not 'pharmasense' or 'wassap')")
 
 
 @router.get("/webhook")
 def verify(request: Request):
-    _require_own_webhook()
+    _require_own_webhook(messages=False)
     q = request.query_params
     s = get_settings()
     if s.meta_verify_token and q.get("hub.mode") == "subscribe" and hmac.compare_digest(q.get("hub.verify_token", ""), s.meta_verify_token):
@@ -39,7 +50,7 @@ def verify(request: Request):
 
 @router.post("/webhook")
 async def receive(request: Request):
-    _require_own_webhook()
+    _require_own_webhook(messages=True)
     raw = await request.body()
     if not meta_cloud.verify_signature(get_settings().meta_app_secret, raw, request.headers.get("x-hub-signature-256")):
         raise HTTPException(403, "Invalid signature")

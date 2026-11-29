@@ -49,14 +49,32 @@ aws cloudformation update-stack --stack-name wassap-router --use-previous-templa
 
 Until both are set the page says so and the switch stays read-only.
 
-## Making Pharmasense follow the switch
+## Making Pharmasense follow the switch ("armed")
 
-Set the Pharmasense stack parameter `WhatsAppProvider=wassap`. The app then reads the **same** SSM parameter the router flips
-(`/wassap/mode`, cached 15 s) and uses that provider for sending, for the webhook route and for the allow-list check, so one flip moves
-inbound routing and outbound sending together. If the parameter is unreadable or invalid the app falls back to `mock` (sends nothing).
-`GET /health` shows both: `whatsapp_provider` (what is live) and `whatsapp_setting` (`wassap`).
+Set the Pharmasense stack parameter `WhatsAppProvider=wassap` and put the demo phone number(s) in `WhatsAppAllowedNumbers` (digits with country code).
+The app then reads the **same** SSM parameter the router flips (`/wassap/mode`, cached 15 s) and uses that provider for sending, for the webhook route
+and for the allow-list check, so one flip moves inbound routing and outbound sending together. If the parameter is unreadable or invalid the app falls
+back to `mock` (sends nothing). `GET /health` shows both: `whatsapp_provider` (what is live) and `whatsapp_setting` (`wassap`).
+
+* **While the router is on `munim`** (its resting mode) Pharmasense's own WhatsApp alerts are *not* delivered: Munim has not implemented the
+  `munim_app_message` contract, so the order is created and the alert is reported as `munim_contract_not_implemented` ("decide here on the dashboard").
+  The dashboard approve/reject path works as always. Flip to `pharmasense` for the live WhatsApp demo.
+* **Webhook gate:** `GET /api/v1/whatsapp/webhook` (Meta's handshake and the router's liveness probe) is answered whenever the deployment is set to
+  `pharmasense` or `wassap`; it only ever echoes a challenge to the right verify token. `POST` (real messages) is processed **only while Pharmasense is
+  the active provider**, otherwise 404.
+* **Rollback of the arming:** the previous values are stored in SSM `/wassap/pharmasense_before` (`mock`, empty allow-list). To disarm, update the stack
+  with `WhatsAppProvider=mock` and `WhatsAppAllowedNumbers=` (every other parameter `UsePreviousValue`). CloudFormation also rolls a failed update back by itself.
 
 Keep `WhatsAppProvider=mock` for an offline demo: the oversight flow then works with no Meta number at all.
+
+## Safety nets in the router (the number is shared with Munim's real traders)
+
+* **Flip guard:** flipping *to Pharmasense* first sends a side-effect-free probe (a GET with a deliberately wrong verify token). Only a 200/403 answer counts as
+  "accepting WhatsApp"; a 404 (webhook closed), a timeout or a 5xx refuses the flip with a 409 and nothing changes. Flipping back to Munim is never probed, so it always works.
+* **Failover:** while the mode is `pharmasense`, if the request cannot be taken (404, unreachable, 5xx) the router hands the *same bytes and signature* to Munim
+  instead of dropping it, and logs `FAILED OVER to munim`. A *refusal* (403, bad signature) is not an outage and is never failed over, so Munim never sees a
+  request Pharmasense rejected. The switch itself is untouched; only that request is rescued.
+* **Manual rollback** is always one action: the **Route to Munim** button, or `aws ssm put-parameter --name /wassap/mode --value munim --overwrite`.
 
 ## Cut-over and rollback (Meta's callback is one global setting, so it must be reversible)
 
